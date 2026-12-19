@@ -111,3 +111,22 @@ test("capacity tools handle exhaustion and unstable queues", () => {
     "120 average in-flight requests",
   );
 });
+import { compareReviews, readLab } from "../lib/engineering/review.ts";
+test("only compare the same URL and never treat omitted checks as resolved", () => {
+  const url = "https://example.com/";
+  const a = analyzePage(Buffer.from("<h1>Start</h1><h3>Skip</h3><img>"), url);
+  const b = analyzePage(Buffer.from("<h1>Start</h1><h2>Next</h2>"), url);
+  const diff = compareReviews(b, a);
+  assert.ok(diff.resolved.includes("Heading order"));
+  assert.ok(diff.unmatched.includes("Image alternatives"));
+  assert.equal(compareReviews(b, { ...a, url: url + "blog" }), null);
+  const lab = {
+    finalUrl: url,
+    fetchTime: new Date().toISOString(),
+    configSettings: { formFactor: "mobile" },
+    categories: { performance: { score: 0.9 } },
+    audits: { "largest-contentful-paint": { numericValue: 2500 } },
+  };
+  assert.equal(readLab(lab, url).lcp, 2500);
+  assert.throws(() => readLab(lab, url + "other"));
+});
