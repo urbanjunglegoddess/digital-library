@@ -1,4 +1,5 @@
 "use client";
+import { findEntries, type SearchEntry } from "@/lib/engineering/find";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -39,7 +40,7 @@ import {
   type Deployment,
   type Project,
 } from "@/lib/engineering/metrics";
-import {storeSchema} from "@/lib/engineering/storage";
+import { storeSchema } from "@/lib/engineering/storage";
 import { example } from "@/lib/engineering/sample";
 import { download, Modal, type Context } from "./shared";
 import { Overview, Deployments, Services, Forecast } from "./Delivery";
@@ -82,7 +83,7 @@ const groups = [
 ] as const;
 const storageKey = "dal.engineering.v1";
 type Store = { projects: Project[]; id: string; days: number; end: string };
-type Props = { view: View; catalog: { slug: string; name: string }[] };
+type Props = { view: View; catalog: SearchEntry[] };
 function initial(): Store {
   return { projects: [example()], id: "example", days: 30, end: "" };
 }
@@ -110,7 +111,7 @@ const pages = {
 export function Workbench({ view, catalog }: Props) {
   const [store, set] = useState(initial);
   const latest = useRef(store);
-  const persisted = useRef<string|null|undefined>(undefined);
+  const persisted = useRef<string | null | undefined>(undefined);
   const [ready, mount] = useState(false);
   const [warning, warn] = useState("");
   const [dialog, open] = useState<Dialog>(null);
@@ -127,11 +128,12 @@ export function Workbench({ view, catalog }: Props) {
         latest.current = parsed;
         set(parsed);
       }
-      persisted.current=raw;
+      persisted.current = raw;
       collapse(localStorage.getItem("dal.compact") === "true");
     } catch {
       warn("Could not read browser storage. Export your work before leaving.");
     }
+    if (new URLSearchParams(location.search).has("search")) open("search");
     mount(true);
     function shortcut(e: KeyboardEvent) {
       if (
@@ -152,13 +154,15 @@ export function Workbench({ view, catalog }: Props) {
     latest.current = next;
     set(next);
     try {
-      if(persisted.current!==localStorage.getItem(storageKey)){
-        warn("Browser data changed or needs recovery. Download your work before reloading. The original data has been preserved.");
+      if (persisted.current !== localStorage.getItem(storageKey)) {
+        warn(
+          "Browser data changed or needs recovery. Download your work before reloading. The original data has been preserved.",
+        );
         return;
       }
-      const raw=JSON.stringify(next);
-      localStorage.setItem(storageKey,raw);
-      persisted.current=raw;
+      const raw = JSON.stringify(next);
+      localStorage.setItem(storageKey, raw);
+      persisted.current = raw;
       warn("");
     } catch {
       warn(
@@ -238,18 +242,15 @@ export function Workbench({ view, catalog }: Props) {
       </div>
     </>
   );
-  const results = [
-    ...groups.flatMap((g) =>
-      g.items.map(([href, name]) => ({ href, name, group: g.name })),
-    ),
-    ...catalog.map((c) => ({
-      href: "/knowledge/" + c.slug,
-      name: c.name,
-      group: "Component",
-    })),
-  ]
-    .filter((r) => r.name.toLowerCase().includes(query.toLowerCase()))
-    .slice(0, 14);
+  const results = findEntries(
+    [
+      ...groups.flatMap((g) =>
+        g.items.map(([href, name]) => ({ href, name, group: g.name })),
+      ),
+      ...catalog,
+    ],
+    query,
+  );
   return (
     <div className={"eng" + (collapsed ? " en-small" : "")}>
       <a href="#main" className="skip-link">
@@ -349,7 +350,19 @@ export function Workbench({ view, catalog }: Props) {
           </div>
         </header>
         <main id="main" className="en-content" tabIndex={-1}>
-          {warning && <div role="alert">{warning} <button className="en-link" onClick={()=>download("local-backup.json",JSON.stringify(store))}>Download local backup</button></div>}
+          {warning && (
+            <div role="alert">
+              {warning}{" "}
+              <button
+                className="en-link"
+                onClick={() =>
+                  download("local-backup.json", JSON.stringify(store))
+                }
+              >
+                Download local backup
+              </button>
+            </div>
+          )}
           <div className="en-row en-head">
             <h1>
               {view === "overview" ? "Engineering overview" : views[view]}
@@ -386,6 +399,29 @@ export function Workbench({ view, catalog }: Props) {
               </div>
             )}
           </div>
+          {view === "overview" && (
+            <section className="en-quick" aria-label="Project shortcuts">
+              <Link href="/templates">
+                <PanelsTopLeft />
+                Start from a template
+              </Link>
+              <Link href="/engineering/playbooks">
+                <BookOpen />
+                Review a decision
+              </Link>
+              <Link href="/knowledge">
+                <Blocks />
+                Explore {
+                  catalog.filter((c) => c.group === "Component").length
+                }{" "}
+                components
+              </Link>
+              <button onClick={ctx.upload}>
+                <Upload />
+                Import CSV
+              </button>
+            </section>
+          )}
           {view === "overview" && (
             <Website key={"inline-" + project.id} ctx={ctx} compact />
           )}

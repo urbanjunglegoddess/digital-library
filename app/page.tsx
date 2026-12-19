@@ -1,4 +1,4 @@
-import { getAllComponents } from "@/lib/content";
+import { workspaceIndex } from "@/lib/workspace-index";
 import { Workbench } from "@/components/engineering/Workbench";
 
 export const metadata = {
@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <Workbench
       view="overview"
-      catalog={getAllComponents().map(({ slug, name }) => ({ slug, name }))}
+      catalog={workspaceIndex()}
     />
   );
 }
