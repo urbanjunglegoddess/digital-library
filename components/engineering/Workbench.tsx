@@ -44,6 +44,7 @@ import { storeSchema } from "@/lib/engineering/storage";
 import { example } from "@/lib/engineering/sample";
 import { download, Modal, type Context } from "./shared";
 import { Overview, Deployments, Services, Forecast } from "./Delivery";
+import { Intelligence } from "./Intelligence";
 import { Studio } from "./Studio";
 import { Website } from "./Website";
 import { Entry } from "./Entry";
@@ -61,6 +62,7 @@ const groups = [
       ["/engineering/analyzer", views.analyzer, ScanLine],
       ["/engineering/deployments", views.deployments, Rocket],
       ["/engineering/services", views.services, Server],
+      ["/engineering/intelligence", views.intelligence, Layers],
       ["/engineering/forecast", views.forecast, ChartNoAxesCombined],
       ["/engineering/reports", views.reports, FileText],
     ],
@@ -101,6 +103,7 @@ type Dialog =
   | null;
 const pages = {
   overview: Overview,
+  intelligence: Intelligence,
   studio: Studio,
   deployments: Deployments,
   services: Services,

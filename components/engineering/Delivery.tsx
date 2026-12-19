@@ -357,14 +357,22 @@ export function Forecast({ a }: { a: Analysis }) {
         <p>
           From the {data.history.length} complete weeks ending {dateKey(a.end)}
         </p>
-        <div className="en-split">
-          {[data.low, data.mid, data.high].map((v, i) => (
-            <div key={i}>
-              <strong className="en-number">{v}</strong>
-              <p>{["P10 · low", "P50 · median", "P90 · high"][i]}</p>
-            </div>
-          ))}
-        </div>
+        {weeks > data.history.length ||
+        data.history.filter(Boolean).length < 2 ? (
+          <p>
+            Insufficient active history. Choose a shorter horizon or a longer
+            reporting period.
+          </p>
+        ) : (
+          <div className="en-split">
+            {[data.low, data.mid, data.high].map((v, i) => (
+              <div key={i}>
+                <strong className="en-number">{v}</strong>
+                <p>{["P10 · low", "P50 · median", "P90 · high"][i]}</p>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="en-history">
           {data.history.map((v, i) => (
             <div
@@ -386,10 +394,18 @@ export function Forecast({ a }: { a: Analysis }) {
       <section className="en-card en-stack">
         <h2>How much trust to place in the range</h2>
         <p>
-          The next-week median missed by {data.mae.toFixed(1)} deployments on
-          average across {data.tests} rolling tests. Starting with three weeks,
-          each test compares the median of earlier weeks against the following
-          week.
+          {data.validation ? (
+            <>
+              Across {data.validation.count} rolling {weeks}-week holdouts the
+              median estimate missed by {data.validation.mae.toFixed(1)}{" "}
+              deployments on average. Repeating the last observed week missed by{" "}
+              {data.validation.baseline.toFixed(1)}. The P10–P90 range covered{" "}
+              {(100 * data.validation.coverage).toFixed(0)}% of outcomes.
+              Overlapping windows are correlated.
+            </>
+          ) : (
+            "Too little history to backtest this horizon. Treat this range as exploratory."
+          )}
         </p>
         <p>
           2,000 simulations draw whole weeks with replacement and sum the

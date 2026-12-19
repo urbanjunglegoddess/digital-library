@@ -130,3 +130,57 @@ test("only compare the same URL and never treat omitted checks as resolved", () 
   assert.equal(readLab(lab, url).lcp, 2500);
   assert.throws(() => readLab(lab, url + "other"));
 });
+
+import { impact, readEvidence } from "../lib/engineering/evidence.ts";
+import { playbooks } from "../lib/engineering/playbooks.ts";
+test("trace dependency impact and cycles without looping", () => {
+  const map = impact(
+    "web -> api\napi -> db | engineering\ndb -> api\nworker -> web\nlogs",
+    "api",
+  );
+  assert.deepEqual(map.indirect, ["worker"]);
+  assert.equal(map.cycle, true);
+  assert.equal(map.owner, "engineering");
+  assert.ok(map.nodes.includes("logs"));
+  assert.equal(
+    playbooks.filter((b) => b.area.startsWith("Lifecycle")).length,
+    15,
+  );
+});
+test("GitHub import pages and deduplicates release and run IDs separately", async () => {
+  const read = () =>
+    readEvidence("org/app", async (url) =>
+      Response.json(
+        url.includes("actions")
+          ? { workflow_runs: [{ id: 1, name: "CI", status: "queued" }] }
+          : url.endsWith("page=1")
+            ? Array(30).fill({ id: 1, tag_name: "v1" })
+            : [{ id: 2, tag_name: "v2" }],
+      ),
+    );
+  assert.equal((await read()).length, 3);
+  assert.deepEqual(await read(), await read());
+  for (const status of [403, 404, 429])
+    await assert.rejects(
+      readEvidence("org/app", async () => new Response(null, { status })),
+    );
+  await assert.rejects(readEvidence("org/.."));
+});
+test("rolling backtests use only earlier weeks and compare equal horizons", () => {
+  const series = Array(56).fill(2);
+  const validation = forecast(series, 2).validation;
+  assert.deepEqual(validation, { count: 3, mae: 0, coverage: 1, baseline: 0 });
+  assert.equal(
+    forecast([...series, ...Array(7).fill(10)], 1).validation.mae,
+    56 / 5,
+  );
+  assert.equal(forecast([...series, NaN], 1), null);
+  assert.equal(forecast(series, 8).validation, null);
+});
+test("capacity calculations use decimal units and round replicas up", () => {
+  const calc = (title) => calculators.find((c) => c.title === title).result;
+  assert.equal(calc("Replica sizing")(1000, 200, 70), "8 replicas");
+  assert.equal(calc("Load headroom")(100, 120), "-20% spare capacity");
+  assert.equal(calc("Budget burn")(99.9, 0.5), "5× burn rate");
+  assert.equal(calc("Network transfer")(25, 100), "2,000 seconds");
+});
