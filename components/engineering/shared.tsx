@@ -4,6 +4,7 @@ import type { Project, Analysis, Deployment } from "@/lib/engineering/metrics";
 
 export type Context = {
   project: Project;
+  restore: (project: Project, copy: boolean) => void;
   update: (patch: Partial<Project>) => void;
   a: Analysis;
   inspect: (event: Deployment) => void;
@@ -53,7 +54,11 @@ export function download(name: string, body: string) {
   a.download = name;
   a.href = URL.createObjectURL(
     new Blob([body], {
-      type: name.endsWith(".csv") ? "text/csv" : "text/markdown",
+      type: name.endsWith(".json")
+        ? "application/json"
+        : name.endsWith(".csv")
+          ? "text/csv"
+          : "text/markdown",
     }),
   );
   a.click();
