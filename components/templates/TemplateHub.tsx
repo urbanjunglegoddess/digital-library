@@ -90,6 +90,8 @@ export function TemplateHub({ tray }: { tray: TrayItem[] }) {
   // Load the viewer's saved templates over the curated seeds. A 401 just means
   // signed out, which is a normal state here, not an error to show.
   useEffect(() => {
+    const requested=new URLSearchParams(location.search).get("template");
+    if(requested && SEED.some(t=>t.id===requested)) setSelectedId(requested);
     let cancelled = false;
     fetch("/api/templates")
       .then(async (res) => {
