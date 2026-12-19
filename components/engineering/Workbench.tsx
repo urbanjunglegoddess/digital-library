@@ -44,6 +44,7 @@ import { storeSchema } from "@/lib/engineering/storage";
 import { example } from "@/lib/engineering/sample";
 import { download, Modal, type Context } from "./shared";
 import { Overview, Deployments, Services, Forecast } from "./Delivery";
+import { Studio } from "./Studio";
 import { Website } from "./Website";
 import { Entry } from "./Entry";
 import { Playbooks, Reports, report } from "./Reviews";
@@ -56,6 +57,7 @@ const groups = [
     name: "Workspace",
     items: [
       ["/", views.overview, LayoutDashboard],
+      ["/engineering/studio", views.studio, PanelsTopLeft],
       ["/engineering/analyzer", views.analyzer, ScanLine],
       ["/engineering/deployments", views.deployments, Rocket],
       ["/engineering/services", views.services, Server],
@@ -99,6 +101,7 @@ type Dialog =
   | null;
 const pages = {
   overview: Overview,
+  studio: Studio,
   deployments: Deployments,
   services: Services,
   forecast: Forecast,
@@ -401,9 +404,9 @@ export function Workbench({ view, catalog }: Props) {
           </div>
           {view === "overview" && (
             <section className="en-quick" aria-label="Project shortcuts">
-              <Link href="/templates">
+              <Link href="/engineering/studio">
                 <PanelsTopLeft />
-                Start from a template
+                Build a client project
               </Link>
               <Link href="/engineering/playbooks">
                 <BookOpen />

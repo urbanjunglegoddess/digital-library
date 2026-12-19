@@ -1,3 +1,4 @@
+import { configSchema } from "../studio/brief";
 import { labSchema } from "./review";
 import { z } from "zod";
 
@@ -32,6 +33,16 @@ const site = z.object({
 export const projectSchema = z.object({
   id: z.string().min(1),
   name: z.string().trim().min(1).max(50),
+  studio: z
+    .object({
+      purpose: z.string().max(3000),
+      config: configSchema.extend({
+        brand: z.string().max(64),
+        title: z.string().max(100),
+        intro: z.string().max(600),
+      }),
+    })
+    .optional(),
   notes: z.record(z.string(), z.array(z.string())),
   events: z.array(eventSchema),
   sites: z.array(site).max(5).optional(),
