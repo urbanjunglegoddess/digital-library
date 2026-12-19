@@ -273,6 +273,46 @@ export function Website({
                   <strong>{f.label}</strong> · {f.area}
                   <p>{f.evidence}</p>
                   {f.fix && <div>{f.fix}</div>}
+                  {!f.pass &&
+                    (project.work?.some(
+                      (t) =>
+                        t.requirement === f.label &&
+                        t.decision === "Review " + site.at,
+                    ) ? (
+                      <Link href="/engineering/work" className="en-link">
+                        View requirement →
+                      </Link>
+                    ) : (
+                      <button
+                        className="en-link"
+                        onClick={() =>
+                          update({
+                            work: [
+                              ...(project.work ?? []),
+                              {
+                                id: crypto.randomUUID(),
+                                requirement: f.label.slice(0, 140),
+                                decision: "Review " + site.at,
+                                skill:
+                                  f.area === "Accessibility"
+                                    ? "Accessibility"
+                                    : "Frontend",
+                                evidence: "",
+                                due: "",
+                                release: "",
+                                status: "Open",
+                                acceptance: (
+                                  f.fix ||
+                                  "Review this finding and verify the correction."
+                                ).slice(0, 1000),
+                              },
+                            ],
+                          })
+                        }
+                      >
+                        Track this fix
+                      </button>
+                    ))}
                   {!f.pass && f.area === "Accessibility" && (
                     <a
                       className="en-link"

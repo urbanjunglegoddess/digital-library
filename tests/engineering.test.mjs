@@ -184,3 +184,21 @@ test("capacity calculations use decimal units and round replicas up", () => {
   assert.equal(calc("Budget burn")(99.9, 0.5), "5× burn rate");
   assert.equal(calc("Network transfer")(25, 100), "2,000 seconds");
 });
+
+import { itemSchema, releaseChecks } from "../lib/engineering/work.ts";
+test("release runs preserve earlier evidence and require proof", () => {
+  const one = releaseChecks("one");
+  assert.equal(
+    itemSchema.safeParse({ ...one[0], status: "Verified" }).success,
+    false,
+  );
+  one[0] = itemSchema.parse({
+    ...one[0],
+    status: "Verified",
+    evidence: "build 123",
+  });
+  const two = releaseChecks("two");
+  assert.notEqual(one[0].id, two[0].id);
+  assert.equal(two[0].status, "Open");
+  assert.equal(one[0].evidence, "build 123");
+});

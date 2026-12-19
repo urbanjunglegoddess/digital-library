@@ -1,4 +1,6 @@
 export const views = {
+  work: "Requirements",
+  history: "Project history",
   overview: "Overview",
   intelligence: "System map",
   studio: "Project Studio",

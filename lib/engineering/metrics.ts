@@ -15,6 +15,9 @@ export interface Project {
   events: Deployment[];
   notes: Record<string, string[]>;
   sites?: SiteReport[];
+  work?: import("./work").Item[];
+  revision?: number;
+  synthetic?: boolean;
   studio?: {
     purpose: string;
     config: typeof import("@/starters/intake/app/brief.json");

@@ -27,17 +27,43 @@ export async function GET() {
     );
   }
 
-  const [profile, collections, templates, assets] = await Promise.all([
-    supabase.from("profiles").select("display_name, role, preferences").eq("id", user.id).maybeSingle(),
-    supabase
-      .from("collections")
-      .select("id, name, collection_items ( components ( slug, name ) )"),
-    supabase.from("templates").select("id, name, description, config, created_at, updated_at"),
-    supabase
-      .from("assets")
-      .select("id, type, title, storage_path, meta, is_public, created_at")
-      .eq("owner_id", user.id),
-  ]);
+  const [profile, collections, templates, assets, revisions] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select("display_name, role, preferences")
+        .eq("id", user.id)
+        .maybeSingle(),
+      supabase
+        .from("collections")
+        .select("id, name, collection_items ( components ( slug, name ) )")
+        .eq("owner_id", user.id),
+      supabase
+        .from("templates")
+        .select("id, name, description, config, created_at, updated_at")
+        .eq("owner_id", user.id),
+      supabase
+        .from("assets")
+        .select("id, type, title, storage_path, meta, is_public, created_at")
+        .eq("owner_id", user.id),
+      supabase
+        .from("project_revisions")
+        .select("project_id, version, created_at, snapshot", { count: "exact" })
+        .eq("owner_id", user.id),
+    ]);
+  if (
+    [profile, collections, templates, assets, revisions].some((r) => r.error) ||
+    revisions.count !== revisions.data?.length
+  ) {
+    return NextResponse.json(
+      {
+        error: "incomplete_export",
+        message:
+          "Some records could not be retrieved. Retry or contact support for a complete export.",
+      },
+      { status: 503, headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
 
   const payload = {
     exported_at: new Date().toISOString(),
@@ -53,12 +79,15 @@ export async function GET() {
       id: c.id,
       name: c.name,
       components: (c.collection_items ?? [])
-        .map((ci: any) => (Array.isArray(ci.components) ? ci.components[0] : ci.components))
+        .map((ci: any) =>
+          Array.isArray(ci.components) ? ci.components[0] : ci.components,
+        )
         .filter(Boolean)
         .map((comp: any) => ({ slug: comp.slug, name: comp.name })),
     })),
     templates: templates.data ?? [],
     files: assets.data ?? [],
+    project_revisions: revisions.data,
   };
 
   return new NextResponse(JSON.stringify(payload, null, 2), {
