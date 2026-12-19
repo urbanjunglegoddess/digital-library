@@ -143,3 +143,30 @@ test("studio keeps page order and rejects duplicate paths", async ({
   await nav.getByRole("button", { name: "What happens next" }).click();
   await expect(page.getByRole("listitem")).toHaveCount(3);
 });
+
+test("Northstar opens locally, preserves the original project and gates site downloads", async ({
+  page,
+  request,
+}) => {
+  const res = await request.get("/api/projects/demo", { maxRedirects: 0 });
+  expect(res.status()).toBe(307);
+  expect(res.headers().location).toContain("/login?next=/engineering/history");
+  await page.goto("/engineering/history");
+  await page.getByRole("button", { name: "Open Northstar demo" }).click();
+  await expect(
+    page.getByText("Northstar Studio (copy)", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("Save private revision")).toBeDisabled();
+  await page
+    .getByRole("link", { name: /Review the sample requirements/ })
+    .click();
+  await expect(page.getByText("4 of 6 verified")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("4 of 6 verified")).toBeVisible();
+  await page.getByRole("button", { name: "Manage projects" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /Orbit Platform/ })
+    .click();
+  await expect(page.getByText("0 of 0 verified")).toBeVisible();
+});

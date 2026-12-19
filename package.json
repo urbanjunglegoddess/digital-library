@@ -25,6 +25,8 @@
     "verify:rls": "node scripts/verify-rls.mjs",
     "verify:app": "node scripts/verify-app.mjs",
     "verify:intake": "node --import tsx scripts/verify-intake.mjs",
+    "build:demo": "node --import tsx scripts/build-demo.mjs",
+    "verify:demo": "npm run build:demo && node --import tsx scripts/verify-intake.mjs --demo",
     "test": "node --import tsx --test tests/*.test.mjs",
     "inventory": "node --import tsx scripts/inventory.mjs",
     "smoke": "playwright test"

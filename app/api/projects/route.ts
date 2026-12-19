@@ -70,7 +70,11 @@ export async function POST(request: Request) {
   const parsed = projectSchema.safeParse(
     await request.json().catch(() => null),
   );
-  if (!parsed.success || !key.safeParse(parsed.data.id).success)
+  if (
+    !parsed.success ||
+    parsed.data.synthetic ||
+    !key.safeParse(parsed.data.id).success
+  )
     return failure(422);
   const { revision = 0, ...snapshot } = parsed.data;
   if (Buffer.byteLength(JSON.stringify(snapshot)) > 1048576)

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { Project } from "@/lib/engineering/metrics";
+import { northstarProject } from "@/lib/studio/northstar";
 import { projectSchema } from "@/lib/engineering/storage";
 import { download, type Context } from "./shared";
 type Revision = {
@@ -57,6 +58,34 @@ export function History({ project, update, restore }: Context) {
   return (
     <div className="en-stack">
       <section className="en-card en-stack">
+        <h2>Northstar Studio demo</h2>
+        <p>
+          Explore a fictional client intake site, six requirements and a draft
+          case study. Opening a local copy keeps your current project intact.
+        </p>
+        <div className="en-flex en-wrap">
+          <button
+            className="en-btn primary"
+            disabled={busy}
+            onClick={() => restore(northstarProject(), true)}
+          >
+            Open Northstar demo
+          </button>
+          <a className="en-btn" href="/api/projects/demo">
+            Download demo ZIP · Sign-in required
+          </a>
+        </div>
+        <p>
+          From a repository checkout, run <code>npm run build:demo</code> to
+          create the same sample ZIP locally.
+        </p>
+        {project.synthetic && (
+          <Link className="en-link" href="/engineering/work">
+            Review the sample requirements →
+          </Link>
+        )}
+      </section>
+      <section className="en-card en-stack">
         <h2>Local project</h2>
         <p>
           Browser storage is shared with anyone using this browser profile,
@@ -107,7 +136,7 @@ export function History({ project, update, restore }: Context) {
         <div className="en-flex en-wrap">
           <button
             className="en-btn primary"
-            disabled={busy || project.id === "example"}
+            disabled={busy || project.id === "example" || project.synthetic}
             onClick={() =>
               run(async () => {
                 const { version } = await api("", "POST", project);

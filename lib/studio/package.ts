@@ -21,16 +21,17 @@ const files = [
   "app/api/intake/route.ts",
   "tests/form.test.mjs",
 ];
-export async function projectZip(input: unknown) {
+export async function projectZip(input: unknown, date?: Date) {
   const config = configSchema.parse(input);
   const entries = await Promise.all(
     files.map(async (path) => ({
       path,
+      date,
       content: await readFile("starters/intake/" + path),
     })),
   );
   return createZip([
     ...entries,
-    { path: "app/brief.json", content: JSON.stringify(config, null, 2) },
+    { path: "app/brief.json", date, content: JSON.stringify(config, null, 2) },
   ]);
 }
