@@ -24,25 +24,39 @@ import "@/styles/workspace.css";
 const STATES = ["default", "hover", "focus", "active", "disabled"] as const;
 type StateKey = (typeof STATES)[number];
 
-let seq = 0;
-const uid = () => `pg${++seq}`;
-
-export function Playground({ tray, initialSlug }: { tray: TrayItem[]; initialSlug?: string }) {
+function previewDocument(html: string, state: string, css: string) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' 'self'; form-action 'none'"><style>${css} body{font:16px system-ui;padding:16px}fieldset{border:0}small,label{display:block;margin:5px}button,input,textarea,select{font:inherit;padding:9px;border:1px solid #999;border-radius:6px}button{color:white;background:var(--dl-primary,#623499)}.stack{padding:18px;color:var(--dl-ink);background:var(--dl-surface)}${state === "focus" ? "button,input,select,textarea{outline:3px solid #684aba}" : state === "hover" ? "button{filter:brightness(1.2)}" : state === "active" ? "button{transform:translateY(2px)}" : ""}</style></head><body><fieldset ${state === "disabled" ? "disabled" : ""}>${html}</fieldset></body></html>`;
+}
+export function Playground({
+  tray,
+  initialSlug,
+  css,
+}: {
+  css: string;
+  tray: TrayItem[];
+  initialSlug?: string;
+}) {
   const renderable = useMemo(() => tray.filter((t) => t.renderable), [tray]);
   const fallback = renderable[0]?.slug ?? tray[0]?.slug ?? "button";
   const [slug, setSlug] = useState<string>(
-    initialSlug && tray.some((t) => t.slug === initialSlug) ? initialSlug : fallback,
+    initialSlug && tray.some((t) => t.slug === initialSlug)
+      ? initialSlug
+      : fallback,
   );
   const [skin, setSkin] = useState<string>("flat");
   const [target, setTarget] = useState<string>(DEFAULT_TARGET);
   const [state, setState] = useState<StateKey>("default");
+  const [width, resize] = useState("100%");
   const [copied, setCopied] = useState(false);
-  const [propsBySlug, setPropsBySlug] = useState<Record<string, StackItem["props"]>>({});
+  const [propsBySlug, setPropsBySlug] = useState<
+    Record<string, StackItem["props"]>
+  >({});
 
   // Honor the defaults saved in Settings (applied post-mount to avoid a
   // hydration mismatch).
   useEffect(() => {
-    const s = new URLSearchParams(location.search).get("skin") ?? getPref(PREF_SKIN);
+    const s =
+      new URLSearchParams(location.search).get("skin") ?? getPref(PREF_SKIN);
     const t = getPref(PREF_TARGET);
     if (s && ALL_STYLES.includes(s as (typeof ALL_STYLES)[number])) setSkin(s);
     if (t && ALL_TARGETS.some((x) => x.key === t)) setTarget(t);
@@ -57,19 +71,23 @@ export function Playground({ tray, initialSlug }: { tray: TrayItem[]; initialSlu
   const toggleFields = spec.fields.filter((f) => f.kind === "toggle");
 
   const item: StackItem = {
-    uid: uid(),
+    uid: "preview",
     slug,
     name: meta?.name ?? slug,
     category: meta?.category ?? "",
     props,
   };
 
-  const realSnippet = pickSnippet(meta?.snippets, target);
+  const realSnippet =
+    meta?.renderable && TARGETS_BY_KEY[target]?.emit
+      ? undefined
+      : pickSnippet(meta?.snippets, target);
   const targetMeta = TARGETS_BY_KEY[target];
 
   const code = useMemo(() => {
     if (realSnippet) return realSnippet.code.replace(/\s+$/, "");
-    if (targetMeta?.emit) return generate([item], target, skin, meta?.name ?? "Preview");
+    if (targetMeta?.emit)
+      return generate([item], target, skin, meta?.name ?? "Preview");
     return [
       `// ${targetMeta?.label ?? target} isn't documented for ${meta?.name ?? slug} yet.`,
       `// The full spec and any code for this target live on its Knowledge Hub page.`,
@@ -78,7 +96,10 @@ export function Playground({ tray, initialSlug }: { tray: TrayItem[]; initialSlu
   }, [slug, target, skin, props, realSnippet]);
 
   function setProp(key: string, value: string | boolean) {
-    setPropsBySlug((s) => ({ ...s, [slug]: { ...(s[slug] ?? { ...spec.defaults }), [key]: value } }));
+    setPropsBySlug((s) => ({
+      ...s,
+      [slug]: { ...(s[slug] ?? { ...spec.defaults }), [key]: value },
+    }));
   }
   function reset() {
     setPropsBySlug((s) => ({ ...s, [slug]: { ...spec.defaults } }));
@@ -94,7 +115,12 @@ export function Playground({ tray, initialSlug }: { tray: TrayItem[]; initialSlu
     }
   }
 
-  const chip = (label: string, active: boolean, onClick: () => void, key?: string) => (
+  const chip = (
+    label: string,
+    active: boolean,
+    onClick: () => void,
+    key?: string,
+  ) => (
     <button
       key={key ?? label}
       type="button"
@@ -113,7 +139,11 @@ export function Playground({ tray, initialSlug }: { tray: TrayItem[]; initialSlu
         <span className="pg-toolbadge">{meta?.name ?? slug}</span>
         <label className="pg-picker">
           <span className="pg-srlabel">Component</span>
-          <select className="pg-select" value={slug} onChange={(e) => setSlug(e.target.value)}>
+          <select
+            className="pg-select"
+            value={slug}
+            onChange={(e) => setSlug(e.target.value)}
+          >
             {tray.map((t) => (
               <option key={t.slug} value={t.slug}>
                 {t.name}
@@ -151,7 +181,9 @@ export function Playground({ tray, initialSlug }: { tray: TrayItem[]; initialSlu
           <div key={f.key} className="pg-group">
             <h3 className="pg-group__title">{f.label}</h3>
             <div className="pg-options">
-              {f.options?.map((o) => chip(o, String(props[f.key]) === o, () => setProp(f.key, o), o))}
+              {f.options?.map((o) =>
+                chip(o, String(props[f.key]) === o, () => setProp(f.key, o), o),
+              )}
             </div>
           </div>
         ))}
@@ -161,7 +193,12 @@ export function Playground({ tray, initialSlug }: { tray: TrayItem[]; initialSlu
             <h3 className="pg-group__title">Features</h3>
             <div className="pg-options">
               {toggleFields.map((f) =>
-                chip(f.label, Boolean(props[f.key]), () => setProp(f.key, !props[f.key]), f.key),
+                chip(
+                  f.label,
+                  Boolean(props[f.key]),
+                  () => setProp(f.key, !props[f.key]),
+                  f.key,
+                ),
               )}
             </div>
           </div>
@@ -177,21 +214,54 @@ export function Playground({ tray, initialSlug }: { tray: TrayItem[]; initialSlu
         <div className="pg-group">
           <h3 className="pg-group__title">Style</h3>
           <div className="pg-options">
-            {ALL_STYLES.map((k) => chip(STYLE_NAMES[k] ?? k, skin === k, () => setSkin(k), k))}
+            {ALL_STYLES.map((k) =>
+              chip(STYLE_NAMES[k] ?? k, skin === k, () => setSkin(k), k),
+            )}
           </div>
         </div>
 
         <div className="pg-group">
           <h3 className="pg-group__title">Language</h3>
           <div className="pg-options">
-            {ALL_TARGETS.map((t) => chip(t.label, target === t.key, () => setTarget(t.key), t.key))}
+            {ALL_TARGETS.map((t) =>
+              chip(t.label, target === t.key, () => setTarget(t.key), t.key),
+            )}
           </div>
         </div>
       </aside>
 
       <section className="pg-stage" aria-label="Preview">
         <div className={`pg-stage__inner is-${state}`} data-style={skin}>
-          <CanvasItem item={item} />
+          <label>
+            Viewport{" "}
+            <select value={width} onChange={(e) => resize(e.target.value)}>
+              <option value="100%">Fit</option>
+              <option value="320px">Phone</option>
+              <option value="768px">Tablet</option>
+            </select>
+          </label>
+          {meta?.renderable ? (
+            <iframe
+              title={meta.name + " interactive preview"}
+              sandbox=""
+              style={{
+                display: "block",
+                width,
+                maxWidth: "100%",
+                height: 240,
+                border: "1px solid #9199af",
+                borderRadius: 10,
+                background: "white",
+              }}
+              srcDoc={previewDocument(
+                generate([item], "html", skin, "Preview"),
+                state,
+                css,
+              )}
+            />
+          ) : (
+            <CanvasItem item={item} />
+          )}
         </div>
         {!meta?.renderable && (
           <p className="pg-stagenote">
@@ -213,7 +283,11 @@ export function Playground({ tray, initialSlug }: { tray: TrayItem[]; initialSlu
           <span className="pg-code__lang">
             {targetMeta?.label ?? target} · {STYLE_NAMES[skin] ?? skin}
           </span>
-          <button type="button" className={`pg-code__copy${copied ? " is-copied" : ""}`} onClick={copy}>
+          <button
+            type="button"
+            className={`pg-code__copy${copied ? " is-copied" : ""}`}
+            onClick={copy}
+          >
             {copied ? "Copied!" : "Copy"}
           </button>
         </div>

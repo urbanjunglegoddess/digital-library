@@ -287,6 +287,9 @@ export function Website({
           {!!site.components.length && (
             <>
               <h2>Matching component specs</h2>
+              <Link className="en-link" href="/engineering/studio">
+                Use review patterns in a project brief →
+              </Link>
               <div className="en-flex en-wrap">
                 {site.components.map((slug) => (
                   <Link

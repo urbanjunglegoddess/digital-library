@@ -118,7 +118,10 @@ export function report({ a, project }: Context) {
     if (entries?.some((v) => v.trim())) {
       lines.push("## " + book.title);
       entries.forEach((v, i) => {
-        if (v.trim()) lines.push("### " + book.fields[i][0] + "\n" + v);
+        if (v.trim())
+          lines.push(
+            "### " + (book.fields[i]?.[0] ?? "Extra notes") + "\n" + v,
+          );
       });
     }
   }
