@@ -1,6 +1,6 @@
 "use client";
 import "./form.css";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type brief from "./brief.json";
 export default function Intake({
   config,
@@ -11,6 +11,11 @@ export default function Intake({
 }) {
   const [status, set] = useState<"idle" | "sending" | "done" | "error">("idle");
   const alert = useRef<HTMLParagraphElement>(null);
+  const confirmation = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (status === "error") alert.current?.focus();
+    if (status === "done") confirmation.current?.focus();
+  }, [status]);
   const fields = (
     <>
       <label>
@@ -31,6 +36,8 @@ export default function Intake({
           autoComplete="email"
           required
           maxLength={254}
+          pattern=".+@.+\..+"
+          title="Enter an email address with a domain such as name@example.org"
         />
       </label>
       <label>
@@ -89,7 +96,9 @@ export default function Intake({
       </div>
       {status === "done" ? (
         <div role="status">
-          <h2>{preview ? "Preview complete" : "Request received"}</h2>
+          <h2 ref={confirmation} tabIndex={-1}>
+            {preview ? "Preview complete" : "Request received"}
+          </h2>
           <p>
             {preview
               ? "This preview did not send or store your details."
@@ -118,7 +127,6 @@ export default function Intake({
               set("done");
             } catch {
               set("error");
-              requestAnimationFrame(() => alert.current?.focus());
             }
           }}
         >
