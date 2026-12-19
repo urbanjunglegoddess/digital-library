@@ -1,13 +1,16 @@
 "use client";
 import "./form.css";
 import { useEffect, useRef, useState } from "react";
+import { PageLinks } from "./Information";
 import type brief from "./brief.json";
 export default function Intake({
   config,
   preview = false,
+  onPage,
 }: {
   config: typeof brief;
   preview?: boolean;
+  onPage?: (index: number) => void;
 }) {
   const [status, set] = useState<"idle" | "sending" | "done" | "error">("idle");
   const alert = useRef<HTMLParagraphElement>(null);
@@ -148,6 +151,7 @@ export default function Intake({
           </button>
         </form>
       )}
+      <PageLinks config={config} onPage={onPage} />
     </div>
   );
 }

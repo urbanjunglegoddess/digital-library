@@ -51,4 +51,14 @@ for (const width of [375, 1280])
     expect(added).toHaveLength(1);
     const data = JSON.parse(await readFile(join(dir, added[0]), "utf8"));
     expect(data.email).toBe("demo@example.org");
+    await page.getByRole("link", { name: "What happens next" }).click();
+    await expect(
+      page.getByRole("heading", { name: "What happens next" }),
+    ).toBeVisible();
+    await expect(page.getByRole("listitem")).toHaveCount(3);
+    await page.getByRole("link", { name: "Start a request" }).click();
+    await expect(page.getByLabel("Your name")).toHaveValue("");
+    expect(
+      (await request.get("http://127.0.0.1:3113/info/unknown")).status(),
+    ).toBe(404);
   });

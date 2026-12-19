@@ -35,7 +35,7 @@ export function workspaceIndex() {
       name: t.title,
       href: "/engineering/playbooks?book=" + encodeURIComponent(t.title),
       group: "Playbook",
-      terms: t.area,
+      terms: [t.area, t.intro, ...t.fields.flat()].join(" "),
     })),
     ...ALL_STYLES.map((k) => ({
       name: STYLE_NAMES[k],

@@ -121,3 +121,25 @@ test("mobile workspace stays within the viewport", async ({ page }) => {
       .toBeLessThanOrEqual(360);
   }
 });
+
+test("studio keeps page order and rejects duplicate paths", async ({
+  page,
+}) => {
+  await page.goto("/engineering/studio");
+  await page.getByRole("button", { name: "Add page" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Page title").fill("Service area");
+  await dialog.getByLabel("URL slug").fill("process");
+  await dialog.getByLabel("Page content").fill("We work remotely.");
+  await dialog.getByText("Save page").click();
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  await dialog.getByLabel("URL slug").fill("service-area");
+  await dialog.getByText("Save page").click();
+  await expect(page.getByText("We work remotely.")).toBeVisible();
+  await page.getByRole("button", { name: "Move Service area up" }).click();
+  await page.reload();
+  const nav = page.getByRole("navigation", { name: "Project information" });
+  await expect(nav.getByRole("button").first()).toHaveText("Service area");
+  await nav.getByRole("button", { name: "What happens next" }).click();
+  await expect(page.getByRole("listitem")).toHaveCount(3);
+});
