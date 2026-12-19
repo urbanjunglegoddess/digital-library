@@ -1,6 +1,34 @@
-# Digital Asset Library
+# Digital Library · Engineering workspace
 
-Urban Jungle Goddess component library — a full-stack, searchable catalog of
+Open `/` to review a website, track production changes and prepare an engineering report. The workspace works without credentials. **Orbit Platform** contains synthetic releases ending June 30, 2026. Use the project selector to start a blank project. Projects, deployment records, recent site reports and playbook answers stay in this browser, separate from Supabase library accounts.
+
+- **[Website Analyzer](/app/api/analyze/route.ts)** at `/engineering/analyzer` checks a public page and links detected elements to component specs. Paste a link on the overview or in the analyzer, filter findings, and download Markdown. The latest five reports per project are kept locally. Avoid private or signed URLs.
+- **Deployments and Services** support manual entry, CSV import, service filters and CSV export. Choose a window or set its end date. Select a card for the formula, or a deployment for details and edits.
+- **Forecast Lab** resamples whole weeks and shows a rolling backtest. **Reports** combines metrics, review suggestions and saved worksheet answers in Markdown.
+- **Playbooks** cover architecture, API contracts, releases, incidents, testing, service objectives, migrations and UI reviews. **Calculators** model budgets, capacity, cost and queues. **Dev Tools** handles JSON, URL components and line diffs locally.
+- **Library** retains the original landing page at `/library`, component specs, templates, playground, build hub and account routes. Press Ctrl/⌘ K in the workspace to find tools and components.
+
+### Deployment data
+
+Use one row per production deployment, a unique ID per project, UTC timestamps, and elapsed minutes from commit to production. Blank recovery indicates success. Enter a number (including zero) for changes that required intervention. The importer validates the complete batch before appending it.
+
+```csv
+id,deployed_at,service,change,lead_minutes,recovery_minutes
+abc1234,2026-06-30T16:30:00Z,web,Add receipt page,92,
+def5678,2026-06-30T18:15:00Z,api,Fix retry logic,35,12
+```
+
+The window ends on the latest recorded UTC day by default. Frequency includes zero days. Lead time and failed deployment recovery use medians. Change failure rate divides failed changes by all deployments. Service percentages measure successful deployments over the window. Strips show the most recent 36 outcomes per service in chronological order. Comparisons use the immediately preceding window. Incomplete data, including days without records, can bias the metrics and forecasts. See the [DORA guide](https://dora.dev/guides/dora-metrics-four-keys/).
+
+### Website analysis scope
+
+`POST /api/analyze` accepts JSON such as `{"url":"https://example.com"}`. The server fetches one public HTTP(S) document, revalidates up to four redirects, rejects non-public IP ranges, pins DNS results for direct connections and limits the HTML to 2 MB. It requests identity encoding with a ten-second network timeout. No user cookies are forwarded. Checks are heuristics on initial markup. HTML size excludes linked assets. JavaScript-only content, Core Web Vitals, keyboard behavior and visual accessibility still need browser testing.
+
+For public deployments, enforce traffic limits and egress restrictions at the hosting layer. Leave `ANALYZER_TRUST_EGRESS_PROXY` unset for direct connections. Only set it to `1` on Node 24.5+ with a trusted HTTP_PROXY and HTTPS_PROXY that enforce public-only destinations and do not inject credentials. In that mode the proxy performs final DNS resolution.
+
+## Component library
+
+The Urban Jungle Goddess component library is a full-stack, searchable catalog of
 reusable, accessibility-audited UI components and code assets across **30 visual
 styles** (the locked base 11 plus 19 extended skins) and **12 language/framework
 targets**, plus templates, file storage and web-search integration.
@@ -22,14 +50,20 @@ See [`CLAUDE.md`](./CLAUDE.md) for the locked build context, schema and roadmap.
 
 ## Quick start
 
-Requires Node 20+ (Node 22 or 24 recommended).
+Use Node 24 for development and tests.
 
 ```bash
-npm install
+npm ci
+npm test
+npm run dev                    # http://localhost:3000
+```
+
+For Supabase-backed catalog search, authentication and saved collections, also configure the database.
+
+```bash
 cp .env.example .env.local     # then fill in the real Supabase values
 npm run db:push                # apply migrations
 npm run db:seed                # load content/docs into Postgres
-npm run dev                    # http://localhost:3000
 ```
 
 ## Scripts

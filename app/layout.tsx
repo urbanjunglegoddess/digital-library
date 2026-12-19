@@ -7,7 +7,7 @@ import { SITE_NAME, SITE_TAGLINE, SITE_URL, IS_PRODUCTION } from "@/lib/site";
 
 // Counts are read from the canonical lists, not written out, so the copy
 // cannot drift from the library the way a hardcoded "11 styles" did.
-const DESCRIPTION = `A searchable catalog of reusable, accessibility-audited UI components and code assets across ${ALL_STYLES.length} visual styles and ${ALL_TARGETS.length} language targets.`;
+const DESCRIPTION = `Track software delivery, forecast releases and review engineering decisions. Explore reusable UI components across ${ALL_STYLES.length} visual styles and ${ALL_TARGETS.length} language targets.`;
 
 export const metadata: Metadata = {
   // Absolute base for canonical, OpenGraph and sitemap URLs. Without it every
@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
+    "software engineering",
     "component library",
     "design system",
     "design tokens",

@@ -1,0 +1,113 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  analyze,
+  forecast,
+  summarize,
+  median,
+} from "../lib/engineering/metrics.ts";
+import { parseCSV, template, csv } from "../lib/engineering/import.ts";
+import { analyzePage } from "../lib/engineering/audit.ts";
+import {
+  publicUrl,
+  isPublic,
+  fetchPage,
+} from "../lib/engineering/fetch-page.ts";
+import { calculators } from "../lib/engineering/calculators.ts";
+
+const rows = parseCSV(template, []);
+test("medians, mixed outcomes and missing data", () => {
+  assert.equal(median([100, 20, 40, 4]), 30);
+  assert.deepEqual(summarize(rows, 7), [2 / 7, 63.5, 50, 12]);
+  assert.deepEqual(summarize([], 7), [0, null, null, null]);
+  assert.deepEqual(summarize([rows[0]], 1), [1, 92, 0, null]);
+});
+test("dates align to UTC, exclude later events and include zero days", () => {
+  const all = [
+    ...rows,
+    { ...rows[1], time: "2026-06-23T00:00:00.000Z" },
+    { ...rows[0], time: "2026-07-01T00:00:00.000Z" },
+  ];
+  const a = analyze(all, 7, "2026-06-30");
+  assert.equal(a.current.length, 2);
+  assert.equal(a.previous.length, 1);
+  assert.equal(a.buckets.length, 14);
+  assert.equal(a.services.length, 2);
+  assert.equal(a.buckets[13].length, 2);
+});
+test("forecast reproduces constant volume and withholds short histories", () => {
+  assert.equal(forecast([1], 1), null);
+  const f = forecast(Array(30).fill(2), 4);
+  assert.deepEqual([f.low, f.mid, f.high, f.mae], [56, 56, 56, 0]);
+});
+test("CSV round trip, quotes and formula escaping", () => {
+  const edited = [{ ...rows[0], change: 'Fix a, "b" and c', recovery: 0 }];
+  assert.deepEqual(parseCSV(csv(edited), []), edited);
+  assert.ok(csv([{ ...rows[0], change: "=1+1" }]).includes("'=1+1"));
+});
+test("CSV errors reject complete batch", () => {
+  for (const s of [
+    template.replace("92", "-4"),
+    template.replace("06-30", "02-30"),
+    template.replace("abc1234", "def5678"),
+    template.replace("service", "thing"),
+  ])
+    assert.throws(() => parseCSV(s, []));
+  assert.throws(() => parseCSV(template, rows));
+});
+test("public URL normalization, local targets and redirect checks", async () => {
+  assert.equal(publicUrl("example.com#frag").href, "https://example.com/");
+  for (const s of [
+    "file:///etc/hosts",
+    "https://locALHost",
+    "https://name:password@example.com",
+    "http://site.com:4000",
+    "http://example.local",
+  ])
+    assert.throws(() => publicUrl(s));
+  for (const ip of [
+    "127.0.0.1",
+    "169.254.169.254",
+    "::1",
+    "::ffff:10.0.0.1",
+    "192.168.2.5",
+    "100.64.0.2",
+    "fe80::1",
+    "fc00::1",
+    "0.0.0.0",
+    "192.0.2.1",
+  ])
+    assert.equal(isPublic(ip), false, ip);
+  assert.equal(isPublic("8.8.8.8"), true);
+  await assert.rejects(fetchPage("http://2130706433"), /public/);
+  assert.throws(() =>
+    publicUrl("//internal.local", new URL("https://example.com")),
+  );
+});
+test("HTML checks preserve evidence without running scripts", () => {
+  const page = analyzePage(
+    Buffer.from(
+      '<html lang="en"><head><title>Test</title><script src="x"></script></head><body><main><h1>Title</h1><img src="x"><label for="x">Name</label><input id="x"><button></button></main></body></html>',
+    ),
+    "https://example.com",
+  );
+  assert.equal(page.title, "Test");
+  assert.match(
+    page.findings.find((f) => f.label === "Image alternatives").evidence,
+    /img #1/,
+  );
+  const failures = page.findings.filter((f) => !f.pass).map((f) => f.label);
+  assert.ok(failures.includes("Image alternatives"));
+  assert.ok(failures.includes("Parser-blocking scripts"));
+  assert.ok(failures.includes("Button and link names"));
+  assert.ok(!failures.includes("Form labels"));
+  assert.ok(page.components.includes("image"));
+});
+test("capacity tools handle exhaustion and unstable queues", () => {
+  assert.equal(calculators[0].result(99.9, 30, 12), "31.2 minutes remaining");
+  assert.match(calculators.at(-1).result(1000, 10, 10), /cannot drain/);
+  assert.equal(
+    calculators[2].result(500, 240),
+    "120 average in-flight requests",
+  );
+});
