@@ -126,5 +126,5 @@ export function specFor(slug: string): ComposerSpec {
 }
 
 export function hasRenderer(slug: string): boolean {
-  return slug in COMPOSER_SPECS;
+  return Object.hasOwn(COMPOSER_SPECS, slug);
 }

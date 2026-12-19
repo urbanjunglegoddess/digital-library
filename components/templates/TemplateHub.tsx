@@ -184,7 +184,7 @@ export function TemplateHub({ tray }: { tray: TrayItem[] }) {
     setBusy(null);
 
     if (!res || !res.ok) {
-      setStatus({ kind: "err", text: "Could not build that export." });
+      setStatus({ kind: "err", text: res ? (await res.json()).message : "Offline. Please retry." });
       return;
     }
 
@@ -315,7 +315,7 @@ export function TemplateHub({ tray }: { tray: TrayItem[] }) {
                 onChange={(e) => setTarget(e.target.value)}
                 aria-label="Export target"
               >
-                {ALL_TARGETS.map((t) => (
+                {ALL_TARGETS.filter(t=>t.emit).map((t) => (
                   <option key={t.key} value={t.key}>
                     {t.label}
                   </option>

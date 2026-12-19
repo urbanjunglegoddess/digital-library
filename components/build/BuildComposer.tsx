@@ -219,6 +219,20 @@ export function BuildComposer({
     setSelected((cur) => (cur === uid ? null : cur));
   }
 
+  const [exportState, setExportState] = useState("");
+  async function exportCode(){
+    setExportState("Preparing…");
+    try {
+      const res=await fetch("/api/templates/export",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,skin,target,stack})});
+      if(!res.ok)throw Error((await res.json()).message);
+      const link=document.createElement("a");
+      link.href=URL.createObjectURL(await res.blob());
+      link.download="components-"+skin+".zip";
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+      setExportState("Downloaded");
+    } catch(error){setExportState(error instanceof Error?error.message:"Could not download. Retry.")}
+  }
   async function copy() {
     try {
       await navigator.clipboard.writeText(code);
@@ -529,7 +543,7 @@ export function BuildComposer({
               {ALL_TARGETS.map((t) => (
                 <option key={t.key} value={t.key}>
                   {t.label}
-                  {t.emit ? "" : " · Phase 4"}
+                  {t.emit ? "" : " · Reference only"}
                 </option>
               ))}
             </select>
@@ -548,9 +562,9 @@ export function BuildComposer({
               Audit
             </button>
           )}
-          <button type="button" className="bh-btn bh-btn--primary" disabled title="Export ZIP lands in Phase 4">
+          <button type="button" className="bh-btn bh-btn--primary" onClick={exportCode} disabled={exportState==="Preparing…" || !files.length || !stack.length} title={files.length?"Download component code":"Choose supported components and a code target"}>
             Export ZIP
-          </button>
+          </button><span role="status">{exportState}</span>
         </div>
       </header>
 

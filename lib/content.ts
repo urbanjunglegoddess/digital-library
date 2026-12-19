@@ -134,7 +134,7 @@ function readAll(): ComponentDoc[] {
   });
 
   docs.sort((a, b) => a.name.localeCompare(b.name));
-  cache = docs;
+  cache = docs.filter((doc) => ["built", "audited", "reusable"].includes(doc.status));
   return cache;
 }
 
