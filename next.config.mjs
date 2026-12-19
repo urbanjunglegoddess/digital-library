@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  outputFileTracingIncludes: {"/api/projects/export":["./starters/intake/**/*","./starters/intake/.env.example","./starters/intake/.gitignore"],"/api/templates/export":["./styles/tokens.css","./components/button/button.css"]},
   reactStrictMode: true,
   // The design-token layer and Button component live in this repo's
   // component-library package and are consumed directly by the app.

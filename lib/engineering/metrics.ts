@@ -15,6 +15,10 @@ export interface Project {
   events: Deployment[];
   notes: Record<string, string[]>;
   sites?: SiteReport[];
+  studio?: {
+    purpose: string;
+    config: typeof import("@/starters/intake/app/brief.json");
+  };
 }
 
 export const day = 86400000;
