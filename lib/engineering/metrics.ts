@@ -15,6 +15,10 @@ export interface Project {
   events: Deployment[];
   notes: Record<string, string[]>;
   sites?: SiteReport[];
+  studio?: {
+    purpose: string;
+    config: typeof import("@/starters/intake/app/brief.json");
+  };
 }
 
 export const day = 86400000;
@@ -116,19 +120,41 @@ export type Analysis = ReturnType<typeof analyze>;
 // Resample whole weeks so weekday effects and within-week correlations survive.
 // Deterministic seed keeps an exported review reproducible.
 export function forecast(counts: number[], weeks: number) {
+  if (
+    !Number.isInteger(weeks) ||
+    weeks < 1 ||
+    weeks > 8 ||
+    counts.some((n) => !Number.isSafeInteger(n) || n < 0)
+  )
+    return null;
   const history: number[] = [];
   for (let i = counts.length; i >= 7; i -= 7)
     history.unshift(counts.slice(i - 7, i).reduce((a, b) => a + b, 0));
   if (history.length < 4) return null;
-  let seed = 41;
-  const trials = Array.from({ length: 2000 }, () => {
-    let total = 0;
-    for (let i = 0; i < weeks; i++) {
-      seed = (seed * 16807) % 2147483647;
-      total += history[Math.floor((seed / 2147483647) * history.length)];
-    }
-    return total;
-  }).sort((a, b) => a - b);
+  function simulate(history: number[]) {
+    let seed = 41;
+    const trials = Array.from({ length: 2000 }, () => {
+      let total = 0;
+      for (let i = 0; i < weeks; i++) {
+        seed = (seed * 16807) % 2147483647;
+        total += history[Math.floor((seed / 2147483647) * history.length)];
+      }
+      return total;
+    }).sort((a, b) => a - b);
+    return { low: trials[199], mid: median(trials)!, high: trials[1799] };
+  }
+  const errors: { error: number; baseline: number; covered: number }[] = [];
+  for (let i = 4; i + weeks <= history.length; i++) {
+    const predicted = simulate(history.slice(0, i));
+    const observed = history.slice(i, i + weeks).reduce((a, b) => a + b, 0);
+    errors.push({
+      error: Math.abs(predicted.mid - observed),
+      baseline: Math.abs(history[i - 1] * weeks - observed),
+      covered: Number(observed >= predicted.low && observed <= predicted.high),
+    });
+  }
+  const average = (key: keyof (typeof errors)[number]) =>
+    errors.reduce((acc, e) => acc + e[key], 0) / errors.length;
   const holdout = history.slice(3);
   const mae =
     holdout.reduce(
@@ -138,9 +164,15 @@ export function forecast(counts: number[], weeks: number) {
     ) / holdout.length;
   return {
     history,
-    low: trials[199],
-    mid: median(trials)!,
-    high: trials[1799],
+    ...simulate(history),
+    validation: errors.length
+      ? {
+          count: errors.length,
+          mae: average("error"),
+          baseline: average("baseline"),
+          coverage: average("covered"),
+        }
+      : null,
     mae,
     tests: holdout.length,
   };

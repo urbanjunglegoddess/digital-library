@@ -1,5 +1,7 @@
 export const views = {
   overview: "Overview",
+  intelligence: "System map",
+  studio: "Project Studio",
   analyzer: "Website Analyzer",
   deployments: "Deployments",
   services: "Services",

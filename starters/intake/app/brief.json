@@ -1,0 +1,9 @@
+{
+  "brand": "Northstar Studio",
+  "title": "Tell us about your project",
+  "intro": "What would you like to change for your customers? Share the details and we’ll follow up by email.",
+  "theme": "Forest",
+  "budget": true,
+  "timeline": true,
+  "sections": ["Goals", "Approach", "Contact"]
+}
