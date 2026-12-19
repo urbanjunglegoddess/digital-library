@@ -44,7 +44,8 @@ interface Surface {
 
 const SURFACES: Surface[] = [
   // Overview — where you are and what the library is doing.
-  { href: "/", label: "Home", glyph: "◈", hint: "Landing", group: "Overview", tab: "Home" },
+  { href: "/", label: "Engineering", glyph: "◈", hint: "Project overview", group: "Overview", tab: "Home" },
+  { href: "/library", label: "Library home", glyph: "◇", hint: "Explore the catalog", group: "Overview" },
   { href: "/portal", label: "Portal", glyph: "⇄", hint: "Where items move", group: "Overview" },
   { href: "/dashboard", label: "Dashboard", glyph: "▤", hint: "Where items report", group: "Overview" },
   // Library — find and reference.
@@ -74,6 +75,11 @@ export interface ShellViewer {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "/";
+  if (pathname === "/" || pathname.startsWith("/engineering/")) return children;
+  return <LibraryShell pathname={pathname}>{children}</LibraryShell>;
+}
+
+function LibraryShell({ children, pathname }: { children: React.ReactNode; pathname: string }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const [viewer, setViewer] = useState<ShellViewer | null>(null);
   // Distinguishes "not signed in" from "have not asked yet", so the rail can

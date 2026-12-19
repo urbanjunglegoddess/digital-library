@@ -1,0 +1,270 @@
+import Link from "next/link";
+import { useState, useEffect, useRef } from "react";
+import {
+  Globe,
+  ArrowRight,
+  CircleCheck,
+  TriangleAlert,
+  Download,
+  ScanLine,
+} from "lucide-react";
+import type { SiteReport } from "@/lib/engineering/audit";
+import { download, type Context } from "./shared";
+
+function escapeText(text: string) {
+  return text.replace(/[\\`*_{}[\]()<>#!|]/g, "\\$&");
+}
+function siteText(site: SiteReport) {
+  return [
+    "# Website review",
+    escapeText(site.url),
+    site.at,
+    escapeText(site.title),
+    site.bytes +
+      " bytes of HTML · " +
+      site.images +
+      " images · " +
+      site.scripts +
+      " external scripts · " +
+      site.links +
+      " links",
+    ...site.findings.map(
+      (f) =>
+        `## ${f.pass ? "Pass" : "Review"} · ${f.area} · ${f.label}\n${escapeText(f.evidence)}\n${f.fix}`,
+    ),
+    "Initial HTML only. Verify accessibility, layout and loading behavior in a browser.",
+  ].join("\n\n");
+}
+export function Website({
+  ctx,
+  compact = false,
+}: {
+  ctx: Context;
+  compact?: boolean;
+}) {
+  const { project, update } = ctx;
+  const sites = project.sites ?? [];
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
+  const [url, set] = useState("");
+  const [error, fail] = useState("");
+  const [busy, working] = useState(false);
+  const [index, select] = useState(compact ? -1 : 0);
+  const [filter, choose] = useState("All checks");
+  const site = sites[index];
+  const issues = site?.findings.filter((f) => !f.pass).length;
+  return (
+    <>
+      <form
+        className="en-url"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          fail("");
+          working(true);
+          pending.current = new AbortController();
+          try {
+            const response = await fetch("/api/analyze", {
+              method: "POST",
+              signal: pending.current.signal,
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ url }),
+            });
+            const data = await response.json();
+            if (!response.ok) fail(data.error);
+            else {
+              update({ sites: [data, ...sites].slice(0, 5) });
+              select(0);
+              choose("All checks");
+            }
+          } catch {
+            fail("Analysis unavailable. Please try again.");
+          } finally {
+            working(false);
+          }
+        }}
+      >
+        <Globe />
+        <input
+          value={url}
+          onChange={(e) => set(e.target.value)}
+          required
+          maxLength={2048}
+          disabled={busy}
+          aria-label="Public website URL"
+          placeholder="Paste a website URL to analyze…"
+          type="text"
+          inputMode="url"
+          autoComplete="url"
+        />
+        <button className="en-btn primary" disabled={busy}>
+          <ScanLine />
+          {busy ? "Analyzing…" : "Analyze website"}
+        </button>
+      </form>
+      {error && <p role="alert">{error}</p>}
+      {!compact && (
+        <>
+          <p>
+            Checks the initial HTML of one public page. No scripts run. The
+            latest five reports are saved in this browser for this project.
+            Avoid sensitive links.
+          </p>
+          {!!sites.length && (
+            <label>
+              Recent analyses
+              <select
+                value={index}
+                onChange={(e) => {
+                  select(+e.target.value);
+                  choose("All checks");
+                }}
+              >
+                {sites.map((s, i) => (
+                  <option value={i} key={s.at}>
+                    {s.url} · {new Date(s.at).toLocaleString()}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {!site && (
+            <div className="en-split">
+              {[
+                [
+                  "Accessibility",
+                  "Names, labels, language and image alternatives",
+                ],
+                [
+                  "Search & mobile",
+                  "Page title, description, canonical URL, H1 and viewport",
+                ],
+                [
+                  "Performance",
+                  "HTML weight, image dimensions and blocking scripts",
+                ],
+                [
+                  "Component inventory",
+                  "Jump from detected elements to reusable library specs",
+                ],
+              ].map(([title, text]) => (
+                <section key={title} className="en-card en-stack">
+                  <h2>{title}</h2>
+                  <p>{text}</p>
+                </section>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+      {site && (
+        <section className="en-card en-stack">
+          <div className="en-row en-wrap">
+            <h2>{site.title || site.url}</h2>
+            <div className="en-flex">
+              <button
+                className="en-btn"
+                onClick={() => download("website-review.md", siteText(site))}
+              >
+                <Download />
+                Report
+              </button>
+              {compact ? (
+                <button className="en-link" onClick={() => select(-1)}>
+                  Dismiss
+                </button>
+              ) : (
+                <button
+                  className="en-link"
+                  onClick={() => {
+                    update({ sites: sites.filter((_, i) => i !== index) });
+                    select(0);
+                  }}
+                >
+                  Remove report
+                </button>
+              )}
+            </div>
+          </div>
+          <p>
+            {site.url} · {new Date(site.at).toLocaleString()}
+          </p>
+          <div className="en-cards">
+            {[
+              [(site.bytes / 1000).toFixed(1) + " kB", "HTML"],
+              [site.images, "Images"],
+              [site.scripts, "External scripts"],
+              [site.links, "Links"],
+            ].map(([v, k]) => (
+              <div key={k}>
+                <strong className="en-number">{v}</strong>
+                <p>{k}</p>
+              </div>
+            ))}
+          </div>
+          <div className="en-row en-wrap">
+            <h2>
+              {issues} of {site.findings.length} checks need review
+            </h2>
+            <select
+              aria-label="Filter checks"
+              value={filter}
+              onChange={(e) => choose(e.target.value)}
+            >
+              {[
+                "All checks",
+                "Needs review",
+                ...new Set(site.findings.map((f) => f.area)),
+              ].map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </div>
+          {site.findings
+            .filter(
+              (f) =>
+                filter === "All checks" ||
+                filter === f.area ||
+                (filter === "Needs review" && !f.pass),
+            )
+            .sort((a, b) => Number(a.pass) - Number(b.pass))
+            .map((f) => (
+              <div className="en-finding" key={f.label}>
+                {f.pass ? (
+                  <CircleCheck aria-label="Pass" className="en-good" />
+                ) : (
+                  <TriangleAlert className="en-warn" aria-label="Review" />
+                )}
+                <div>
+                  <strong>{f.label}</strong> · {f.area}
+                  <p>{f.evidence}</p>
+                  {f.fix && <div>{f.fix}</div>}
+                </div>
+              </div>
+            ))}
+          {!!site.components.length && (
+            <>
+              <h2>Matching component specs</h2>
+              <div className="en-flex en-wrap">
+                {site.components.map((slug) => (
+                  <Link
+                    key={slug}
+                    className="en-btn"
+                    href={"/knowledge/" + slug}
+                  >
+                    {slug}
+                    <ArrowRight />
+                  </Link>
+                ))}
+              </div>
+            </>
+          )}
+          <p>
+            These checks cover the initial HTML. Verify JavaScript content,
+            keyboard navigation, color contrast and Core Web Vitals in a
+            browser.
+          </p>
+        </section>
+      )}
+    </>
+  );
+}

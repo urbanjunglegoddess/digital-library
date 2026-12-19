@@ -23,18 +23,25 @@
     "db:seed": "node scripts/seed.mjs",
     "db:seed:dry": "node scripts/seed.mjs --dry-run",
     "verify:rls": "node scripts/verify-rls.mjs",
-    "verify:app": "node scripts/verify-app.mjs"
+    "verify:app": "node scripts/verify-app.mjs",
+    "test": "node --test tests/*.test.mjs"
   },
   "exports": {
     "./styles/tokens.css": "./styles/tokens.css",
     "./button": "./components/button/Button.tsx"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
     "@supabase/server": "^1.4.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.112.0",
+    "cheerio": "^1.2.0",
+    "diff": "^9.0.0",
     "gray-matter": "^4.0.3",
+    "ipaddr.js": "^2.5.0",
+    "lucide-react": "^1.94.0",
     "next": "^15.4.0",
+    "papaparse": "^5.7.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-markdown": "^10.1.0",
@@ -43,6 +50,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.10.0",
+    "@types/papaparse": "^5.5.3",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "eslint": "^9.18.0",
