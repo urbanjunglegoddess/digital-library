@@ -1,3 +1,4 @@
+import type { readLab } from "./review";
 import { loadBuffer } from "cheerio";
 
 export function analyzePage(body: Buffer, url: string) {
@@ -199,6 +200,32 @@ export function analyzePage(body: Buffer, url: string) {
     blocking.length + " potential blocking scripts in head",
     "Consider defer or module scripts for noncritical work.",
   );
+  const levels = $("h1,h2,h3,h4,h5,h6")
+    .map((_, h) => Number(h.name[1]))
+    .get();
+  const jumps = levels.filter((v, i) => v > (i ? levels[i - 1] : 0) + 1);
+  check(
+    access,
+    "Heading order",
+    !jumps.length,
+    levels.length
+      ? "Heading levels " + levels.slice(0, 30).join(" → ")
+      : "No headings detected",
+    "Nest headings by section depth. Avoid skipped levels.",
+  );
+  const nav = $("nav,[role=navigation]");
+  const unnamedNav = nav.filter(
+    (_, n) =>
+      !clean($(n).attr("aria-label")) && !clean($(n).attr("aria-labelledby")),
+  );
+  if (nav.length > 1)
+    check(
+      access,
+      "Navigation landmarks",
+      !unnamedNav.length,
+      unnamedNav.length + " of " + nav.length + " without a name",
+      "Give each distinct navigation region a descriptive name.",
+    );
   const components = Object.entries({
     header: "header",
     navigation: "nav",
@@ -225,4 +252,6 @@ export function analyzePage(body: Buffer, url: string) {
     at: new Date().toISOString(),
   };
 }
-export type SiteReport = ReturnType<typeof analyzePage>;
+export type SiteReport = ReturnType<typeof analyzePage> & {
+  lab?: ReturnType<typeof readLab>[];
+};

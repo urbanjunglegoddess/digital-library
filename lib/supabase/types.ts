@@ -9,20 +9,12 @@
  */
 
 export type ComponentStatus =
-  | "idea"
-  | "drafting"
-  | "built"
-  | "audited"
-  | "reusable";
+  "idea" | "drafting" | "built" | "audited" | "reusable";
 
 export type ReferenceSource = "mdn" | "so" | "github" | "apg" | "other";
 
 export type AssetType =
-  | "component"
-  | "snippet"
-  | "template"
-  | "token"
-  | "image";
+  "component" | "snippet" | "template" | "token" | "image";
 
 type Timestamps = {
   created_at: string;
@@ -32,6 +24,22 @@ type Timestamps = {
 export type Database = {
   public: {
     Tables: {
+      project_revisions: {
+        Row: {
+          owner_id: string;
+          project_id: string;
+          version: number;
+          created_at: string;
+          snapshot: { name: string; id: string };
+        };
+        Insert: {
+          project_id: string;
+          version: number;
+          snapshot: { name: string; id: string };
+        };
+        Update: never;
+        Relationships: [];
+      };
       categories: {
         Row: {
           id: string;

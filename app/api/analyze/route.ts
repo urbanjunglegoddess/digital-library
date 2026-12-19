@@ -29,7 +29,28 @@ async function readUrl(request: Request) {
     return input.url.trim();
 }
 
+// Per-instance protection. Network-wide quotas belong at the hosting edge.
+const requests = new Map<string, number[]>();
 export async function POST(request: Request) {
+  const origin = request.headers.get("origin");
+  if (origin && request.headers.get("sec-fetch-site") === "cross-site")
+    return Response.json(
+      { error: "Submit the URL from the analyzer." },
+      { status: 403 },
+    );
+  const key = process.env.VERCEL
+    ? (request.headers.get("x-vercel-forwarded-for") ?? "shared")
+    : "shared";
+  const now = Date.now();
+  for (const [k, list] of requests)
+    if (list.at(-1)! <= now - 60000) requests.delete(k);
+  const recent = (requests.get(key) ?? []).filter((n) => n > now - 60000);
+  if (recent.length >= 20 || requests.size > 10000)
+    return Response.json(
+      { error: "Too many reviews. Retry in one minute." },
+      { status: 429, headers: { "Retry-After": "60" } },
+    );
+  requests.set(key, [...recent, now]);
   const input = await readUrl(request).catch(() => null);
   if (!input)
     return Response.json(

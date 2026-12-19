@@ -46,6 +46,7 @@ const SURFACES: Surface[] = [
   // Overview — where you are and what the library is doing.
   { href: "/", label: "Engineering", glyph: "◈", hint: "Project overview", group: "Overview", tab: "Home" },
   { href: "/library", label: "Library home", glyph: "◇", hint: "Explore the catalog", group: "Overview" },
+  { href: "/engineering/analyzer", label: "Website Analyzer", glyph: "◎", hint: "Review a public page", group: "Overview" },
   { href: "/portal", label: "Portal", glyph: "⇄", hint: "Where items move", group: "Overview" },
   { href: "/dashboard", label: "Dashboard", glyph: "▤", hint: "Where items report", group: "Overview" },
   // Library — find and reference.
@@ -80,6 +81,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 }
 
 function LibraryShell({ children, pathname }: { children: React.ReactNode; pathname: string }) {
+  useEffect(()=>{
+    function jump(e:KeyboardEvent){
+      if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){
+        e.preventDefault();
+        location.assign("/?search=1");
+      }
+    }
+    document.addEventListener("keydown",jump);
+    return ()=>document.removeEventListener("keydown",jump);
+  },[]);
   const [moreOpen, setMoreOpen] = useState(false);
   const [viewer, setViewer] = useState<ShellViewer | null>(null);
   // Distinguishes "not signed in" from "have not asked yet", so the rail can

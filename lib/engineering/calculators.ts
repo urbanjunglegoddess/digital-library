@@ -92,6 +92,46 @@ export const calculators: Calculator[] = [
       number((a * b * c) / 10000) + "% combined availability",
   },
   {
+    title: "Load headroom",
+    fields: [
+      ["Sustainable requests/sec", 1200, 0.001],
+      ["Peak requests/sec", 960, 0],
+    ],
+    formula: "(Capacity − peak) ÷ capacity. Negative values indicate overload.",
+    result: (c, p) => number((100 * (c - p)) / c) + "% spare capacity",
+  },
+  {
+    title: "Network transfer",
+    fields: [
+      ["Payload (decimal GB)", 25, 0],
+      ["Throughput (Mbps)", 100, 0.001],
+    ],
+    formula:
+      "GB × 8,000 ÷ Mbps. Use effective throughput after protocol overhead.",
+    result: (b, r) => number((8000 * b) / r) + " seconds",
+  },
+  {
+    title: "Replica sizing",
+    fields: [
+      ["Peak requests/sec", 1000, 0],
+      ["Requests/sec per replica", 200, 0.001],
+      ["Target utilization (%)", 70, 0.01, 100],
+    ],
+    formula:
+      "Round peak ÷ (per-replica capacity × utilization) up. Add a spare separately for failover.",
+    result: (p, c, u) => Math.ceil((p * 100) / (c * u)) + " replicas",
+  },
+  {
+    title: "Budget burn",
+    fields: [
+      ["Availability target (%)", 99.9, 0, 99.99999],
+      ["Observed error rate (%)", 0.5, 0, 100],
+    ],
+    formula:
+      "Observed error rate ÷ allowed error rate. A sustained value over 1 exhausts the budget early.",
+    result: (t, r) => number(r / (100 - t)) + "× burn rate",
+  },
+  {
     title: "Queue drain",
     fields: [
       ["Backlog", 12000, 0],

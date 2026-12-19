@@ -1,0 +1,105 @@
+{
+  "id": "northstar-demo",
+  "name": "Northstar Studio",
+  "studio": {
+    "purpose": "Collect project goals, consent, a budget range and the preferred launch date. Explain the next steps on a separate page."
+  },
+  "work": [
+    {
+      "id": "check-0",
+      "requirement": "Accessible submission",
+      "acceptance": "Complete the form using the keyboard. After a failed request, retain entries and move focus to the error. Move focus to the confirmation on success.",
+      "decision": "Focus the new element after React renders the submitted state.",
+      "evidence": "browser-tests/intake.spec.ts · Chromium at 375 and 1280 pixels",
+      "skill": "Accessibility",
+      "status": "Verified",
+      "due": "",
+      "release": "Demo 1"
+    },
+    {
+      "id": "check-1",
+      "requirement": "Private persistence",
+      "acceptance": "Reject invalid requests and save only validated fields. Each successful request must create a separate record.",
+      "decision": "Write a new JSON file with restricted permissions and a unique identifier. No public read route.",
+      "evidence": "tests/form.test.mjs and browser-tests/intake.spec.ts · validation and one file per retry",
+      "skill": "Backend",
+      "status": "Verified",
+      "due": "",
+      "release": "Demo 1"
+    },
+    {
+      "id": "check-2",
+      "requirement": "Supporting pages",
+      "acceptance": "Follow the process page from the intake form and return to a new request. Unknown slugs must return 404.",
+      "decision": "Keep route slugs independent of presentation order.",
+      "evidence": "browser-tests/intake.spec.ts · process page, return link and missing page",
+      "skill": "Frontend",
+      "status": "Verified",
+      "due": "",
+      "release": "Demo 1"
+    },
+    {
+      "id": "check-3",
+      "requirement": "Independent build",
+      "acceptance": "Build from a fresh ZIP outside the parent repository and run the form tests.",
+      "decision": "Include the lockfile and a single Bash setup script.",
+      "evidence": "npm run verify:intake · clean install, tests, type check and production build",
+      "skill": "Testing",
+      "status": "Verified",
+      "due": "",
+      "release": "Demo 1"
+    },
+    {
+      "id": "check-4",
+      "requirement": "Manual accessibility review",
+      "acceptance": "Verify screen reader announcements, contrast, zoom and keyboard order with the final client copy.",
+      "decision": "Schedule a manual review before release.",
+      "evidence": "",
+      "skill": "Accessibility",
+      "status": "Open",
+      "due": "",
+      "release": "Demo 1"
+    },
+    {
+      "id": "check-5",
+      "requirement": "Production readiness",
+      "acceptance": "Assign owners for inquiry follow-up, consent, retention, backups and restore drills. Verify storage survives a restart and restrict incoming request rates.",
+      "decision": "Waiting for host, privacy notice and operational approval.",
+      "evidence": "",
+      "skill": "Operations",
+      "status": "Blocked",
+      "due": "",
+      "release": "Demo 1"
+    }
+  ],
+  "synthetic": true,
+  "notes": {
+    "dependencies": [
+      "Client form -> Intake API | Web engineer\nIntake API -> Private volume | Platform owner"
+    ],
+    "client Case study": [
+      "A prospective client needs a clear way to describe a project. The engineer needs enough context to prepare a follow-up without asking for sensitive information.",
+      "The exported project has to run independently. A failed submission must preserve the visitor’s work. The demo uses synthetic details only.",
+      "A Next.js route validates requests on the server and stores only approved fields. A separate process page explains the next steps. On a failed submission, React now focuses the error as soon as it appears.",
+      "The extracted site built independently. In Chromium at 375 and 1280 pixels, an invalid request was rejected. A simulated outage preserved the form. Retrying created one private record and focused the confirmation. The process link worked and an unknown page returned 404.",
+      "A repeat run exposed intermittent focus loss. Testing the retry as well as the success path caught a problem a simple page-load check would have missed. Manual accessibility review and production storage verification are still open."
+    ],
+    "client Handoff": [
+      "Use Node 24 and Bash. Extract client-intake.zip into an empty directory and review the content in app/brief.json.",
+      "INTAKE_DIRECTORY points to a private persistent directory outside the public web root. Keep environment values out of version control.",
+      "Run bash setup.sh, then npm start. Open localhost on port 3000. Submit a synthetic request. Check that the private directory contains one new record. Test an invalid submission and a failed retry.",
+      "Run the Node service behind TLS with restricted filesystem access and request limits. Verify the health of the form after each release.",
+      "Keep the previous build available. Roll back the code without changing the mounted storage. Verify the count and permissions of existing records.",
+      "The designated operator reviews the private inbox and follows up manually. Monitor failed writes, disk space and backup health. Rehearse restoration and review dependency updates monthly.",
+      "No automated email delivery. A client-approved privacy notice, retention policy, manual accessibility review and persistent host are required before public use."
+    ],
+    "client Proposal": [
+      "Gather enough information to prepare a project discovery call.",
+      "Include a responsive form, supporting page and private storage. Automated email delivery and integrations require a separate agreement.",
+      "Agree on the form content, test the retry path, validate the storage mount and review the handoff.",
+      "The client supplies final copy, privacy terms, an approved host and an operator for inquiries.",
+      "Estimate after hosting and data retention decisions are confirmed."
+    ]
+  },
+  "events": []
+}
