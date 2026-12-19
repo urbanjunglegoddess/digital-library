@@ -1,3 +1,5 @@
+import { LabReview } from "./LabReview";
+import { compareReviews } from "@/lib/engineering/review";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -14,10 +16,20 @@ import { download, type Context } from "./shared";
 function escapeText(text: string) {
   return text.replace(/[\\`*_{}[\]()<>#!|]/g, "\\$&");
 }
-function siteText(site: SiteReport) {
+function siteText(site: SiteReport, comparison: string) {
   return [
     "# Website review",
-    escapeText(site.url),
+    escapeText(site.url.split("?")[0]),
+    comparison,
+    ...(site.lab ?? []).map((r) =>
+      [
+        r.device,
+        r.date,
+        "LCP (ms) " + (r.lcp ?? "—"),
+        "CLS " + (r.cls ?? "—"),
+        "TBT (ms) " + (r.tbt ?? "—"),
+      ].join(" · "),
+    ),
     site.at,
     escapeText(site.title),
     site.bytes +
@@ -52,6 +64,17 @@ export function Website({
   const [index, select] = useState(compact ? -1 : 0);
   const [filter, choose] = useState("All checks");
   const site = sites[index];
+  const previous =
+    site && sites.slice(index + 1).find((s) => s.url === site.url);
+  const delta = previous && compareReviews(site, previous);
+  const comparison = delta
+    ? "Compared with " +
+      previous!.at +
+      "\n" +
+      Object.entries(delta)
+        .map(([k, v]) => k + " · " + (v.join(", ") || "None"))
+        .join("\n")
+    : "";
   const issues = site?.findings.filter((f) => !f.pass).length;
   return (
     <>
@@ -163,7 +186,9 @@ export function Website({
             <div className="en-flex">
               <button
                 className="en-btn"
-                onClick={() => download("website-review.md", siteText(site))}
+                onClick={() =>
+                  download("website-review.md", siteText(site, comparison))
+                }
               >
                 <Download />
                 Report
@@ -188,6 +213,16 @@ export function Website({
           <p>
             {site.url} · {new Date(site.at).toLocaleString()}
           </p>
+          {comparison && <pre>{comparison}</pre>}
+          <LabReview
+            key={site.at}
+            site={site}
+            save={(updated) =>
+              update({
+                sites: sites.map((s) => (s.at === updated.at ? updated : s)),
+              })
+            }
+          />
           <div className="en-cards">
             {[
               [(site.bytes / 1000).toFixed(1) + " kB", "HTML"],
@@ -238,6 +273,14 @@ export function Website({
                   <strong>{f.label}</strong> · {f.area}
                   <p>{f.evidence}</p>
                   {f.fix && <div>{f.fix}</div>}
+                  {!f.pass && f.area === "Accessibility" && (
+                    <a
+                      className="en-link"
+                      href="https://www.w3.org/WAI/WCAG22/quickref/"
+                    >
+                      WCAG reference ↗
+                    </a>
+                  )}
                 </div>
               </div>
             ))}
