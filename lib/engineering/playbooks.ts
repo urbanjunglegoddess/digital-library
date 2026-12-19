@@ -157,3 +157,129 @@ export const playbooks = [
     ],
   },
 ];
+
+playbooks.push({
+  title: "Root cause investigation",
+  area: "Support",
+  intro: "Turn a reported failure into a repeatable regression test.",
+  fields: [
+    [
+      "Symptom and scope",
+      "What failed, in which build and for whom? Remove identifying details.",
+    ],
+    [
+      "Reproduction",
+      "List inputs, environment and steps. Contrast expected and observed behavior.",
+    ],
+    [
+      "Hypotheses",
+      "Order plausible causes. What observation would rule each one out?",
+    ],
+    [
+      "Evidence",
+      "Link a sanitized trace, failing test or minimal reproduction.",
+    ],
+    [
+      "Correction",
+      "Describe the smallest fix, side effects and rollback trigger.",
+    ],
+    [
+      "Regression test",
+      "Link the failing run before the fix and the passing run after it.",
+    ],
+    [
+      "Unresolved assumptions",
+      "Record outstanding risks, next investigation and owner.",
+    ],
+  ],
+});
+const lifecycle = [
+  [
+    "Project orientation",
+    "Which commitments, repositories and decision records define this project?",
+    "Agree on a review cadence and record who can accept changes.",
+  ],
+  [
+    "Discovery",
+    "Which client problem did you observe directly? How often does it occur?",
+    "Design the cheapest test that could disprove the need.",
+  ],
+  [
+    "Delivery strategy",
+    "What are the budget, team and deadline constraints?",
+    "Choose a first release, exclusions and funding decision.",
+  ],
+  [
+    "Product requirements",
+    "Which user journey and acceptance examples have been approved?",
+    "Write a testable edge case and settle conflicting requirements.",
+  ],
+  [
+    "Experience design",
+    "Where do users hesitate or lose keyboard focus?",
+    "Prototype the loading, empty, invalid and success states.",
+  ],
+  [
+    "System architecture",
+    "Which boundaries own data and which dependencies can fail?",
+    "Record the trade-off, failure behavior and reversal cost.",
+  ],
+  [
+    "Development workflow",
+    "How do contributors reproduce the build and review changes?",
+    "Split the next feature into independently testable increments.",
+  ],
+  [
+    "Quality and security",
+    "Which critical paths have automated and manual verification?",
+    "Assign residual risks, test missing permissions and define a release gate.",
+  ],
+  [
+    "Launch planning",
+    "Which version, environment and rollback procedure were rehearsed?",
+    "Schedule a staged release and choose a measurable stop condition.",
+  ],
+  [
+    "Operations and support",
+    "Which alerts require action and who is on call?",
+    "Rehearse restoration and schedule a maintenance window.",
+  ],
+  [
+    "Measurement",
+    "What baseline and consented data support the outcome?",
+    "Choose one metric, a guardrail and an evaluation date.",
+  ],
+  [
+    "Iteration",
+    "What did support tickets and usage reveal after launch?",
+    "Rank fixes by user impact and specify a regression check.",
+  ],
+  [
+    "Scaling",
+    "What saturates first at measured peak load?",
+    "Set a capacity trigger and test a reversible scaling change.",
+  ],
+  [
+    "Governance",
+    "Who can access sensitive records and how long are they kept?",
+    "Schedule a permissions review and flag decisions for legal review.",
+  ],
+  [
+    "Migration and retirement",
+    "Which clients and integrations still use the old system?",
+    "Plan migration validation, fallback, notices and verified deletion.",
+  ],
+];
+playbooks.push(
+  ...lifecycle.map(([title, now, next], index) => ({
+    title,
+    area: "Lifecycle · " + (index + 1) + " / 15",
+    intro: now,
+    fields: [
+      ["Current evidence", now],
+      ["Next decision", next],
+      ["Owner", "Who is accountable for this decision?"],
+      ["Review date", "When will evidence be checked again? Use YYYY-MM-DD."],
+    ],
+  })),
+);
