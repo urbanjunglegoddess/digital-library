@@ -283,3 +283,47 @@ playbooks.push(
     ],
   })),
 );
+
+const troubleshooting = [
+  [
+    "ZIP export or build fails",
+    "A missing dependency, unsupported target or stale installation can break the build.",
+    "Record the selected target, Node version and first failing file. Identify reference-only components in Build Hub.",
+    "Use a supported target or replace the missing component. Run npm ci in a fresh extraction outside the repository.",
+    "Build again from a second extraction and confirm there are no imports back into Digital Library.",
+  ],
+  [
+    "Sign-in or recovery link fails",
+    "An expired code, unexpected redirect or missing browser session can interrupt sign-in.",
+    "Record the callback path and HTTP status. Omit query parameters, codes and account details.",
+    "Review the allowed callback origin. Request a fresh link and open it in the originating browser.",
+    "Try a new account session and confirm a previously used link cannot be reused.",
+  ],
+  [
+    "Form loses keyboard focus",
+    "Focus can move to the document body when a form replaces a control or reports an error.",
+    "Submit the intake form with the keyboard. Record the focused element after an invalid request and a simulated outage.",
+    "Keep the entered values. Focus the mounted error summary on failure and the confirmation heading on success.",
+    "Repeat the failure and successful retry on mobile and desktop. Check the alert is announced once.",
+  ],
+  [
+    "Client request cannot be saved",
+    "A read-only or ephemeral deployment may refuse or lose intake submissions.",
+    "Check server response status, free space and private volume permissions without copying form contents.",
+    "Assign the runtime a writable persistent directory outside the public web root. Confirm backup and retention ownership.",
+    "Submit one synthetic request. Confirm one private record after restart and no new file for a rejected request.",
+  ],
+];
+playbooks.push(
+  ...troubleshooting.map(([title, intro, diagnosis, fix, verify]) => ({
+    title,
+    area: "Troubleshooting",
+    intro,
+    fields: [
+      ["Symptom", intro],
+      ["Evidence", diagnosis],
+      ["Cause and correction", fix],
+      ["Regression check", verify],
+    ],
+  })),
+);

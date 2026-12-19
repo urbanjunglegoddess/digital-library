@@ -1,6 +1,20 @@
 import { z } from "zod";
 export const sections = ["Goals", "Approach", "Contact"] as const;
+export const infoSchema = z.object({
+  title: z.string().trim().min(1).max(60),
+  slug: z
+    .string()
+    .max(60)
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  layout: z.enum(["steps", "article"]),
+  body: z.string().trim().min(1).max(2000),
+});
 export const configSchema = z.object({
+  pages: z
+    .array(infoSchema)
+    .max(6)
+    .refine((rows) => new Set(rows.map((p) => p.slug)).size === rows.length)
+    .default([]),
   brand: z.string().trim().min(1).max(64),
   title: z.string().trim().min(1).max(100),
   intro: z.string().trim().min(1).max(600),

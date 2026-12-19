@@ -17,7 +17,7 @@ export function validate(value: unknown) {
     !name ||
     name.length > 100 ||
     email.length > 254 ||
-    !/^\S+@[^@\s]+\.[^@\s]+$/.test(email) ||
+    !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ||
     goals.length < 10 ||
     goals.length > 3000 ||
     field("consent") !== "on"

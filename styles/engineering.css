@@ -35,7 +35,7 @@
   opacity: 0.55;
   cursor: wait;
 }
-.eng :focus-visible:not(main) {
+.eng :focus-visible:not(main, .intake *) {
   outline: 2px solid var(--mint);
   outline-offset: 3px;
 }
@@ -55,14 +55,14 @@
   font-weight: 610;
   line-height: 1.4;
 }
-.eng p {
+.eng p:not(:where(.intake *)) {
   color: var(--soft);
   line-height: 1.6;
 }
 .eng :is(h2, p, strong) {
   overflow-wrap: anywhere;
 }
-.eng [role="alert"],
+.eng [role="alert"]:not(:where(.intake *)),
 .eng .en-bad {
   color: #ff8794;
 }
@@ -654,7 +654,7 @@
 }
 .eng
   :is(.en-stack, .en-table, .en-content > label, .en-select)
-  :is(input:not([type="checkbox"]), select, textarea),
+  :is(input:not([type="checkbox"]), select, textarea):not(.intake *),
 .en-activity select {
   background: #0e1218;
   border: 1px solid #303945;

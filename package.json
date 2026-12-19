@@ -24,6 +24,7 @@
     "db:seed:dry": "node scripts/seed.mjs --dry-run",
     "verify:rls": "node scripts/verify-rls.mjs",
     "verify:app": "node scripts/verify-app.mjs",
+    "verify:intake": "node --import tsx scripts/verify-intake.mjs",
     "test": "node --import tsx --test tests/*.test.mjs",
     "inventory": "node --import tsx scripts/inventory.mjs",
     "smoke": "playwright test"

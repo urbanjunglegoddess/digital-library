@@ -9,7 +9,7 @@ export async function POST(req: Request) {
       { status: 401 },
     );
   const input = await req.text();
-  if (input.length > 8192)
+  if (input.length > 64000)
     return Response.json(
       { error: "Reduce the project settings." },
       { status: 413 },
