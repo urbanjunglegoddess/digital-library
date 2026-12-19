@@ -1,3 +1,4 @@
+import { itemSchema } from "./work";
 import { configSchema } from "../studio/brief";
 import { labSchema } from "./review";
 import { z } from "zod";
@@ -43,6 +44,9 @@ export const projectSchema = z.object({
       }),
     })
     .optional(),
+  work: z.array(itemSchema).optional(),
+  revision: z.number().int().nonnegative().optional(),
+  synthetic: z.boolean().optional(),
   notes: z.record(z.string(), z.array(z.string())),
   events: z.array(eventSchema),
   sites: z.array(site).max(5).optional(),

@@ -11,6 +11,8 @@ const files = [
   "setup.sh",
   "README.md",
   "app/page.tsx",
+  "app/Information.tsx",
+  "app/info/[slug]/page.tsx",
   "app/layout.tsx",
   "app/style.css",
   "app/form.css",

@@ -16,13 +16,22 @@ export const dynamic = "force-dynamic";
 
 /** Never bounce a freshly-authenticated user off-site. */
 function safeNext(raw: string | null): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/account";
+  if (
+    !raw ||
+    !raw.startsWith("/") ||
+    raw.startsWith("//") ||
+    /[\\\x00-\x1f]/.test(raw)
+  )
+    return "/account";
   return raw;
 }
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const next = safeNext(searchParams.get("next"));
+  const expired = next.startsWith("/recover")
+    ? NextResponse.redirect(origin + "/recover?expired=1")
+    : null;
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
@@ -31,8 +40,11 @@ export async function GET(request: NextRequest) {
   const providerError =
     searchParams.get("error_description") ?? searchParams.get("error");
   if (providerError) {
-    return NextResponse.redirect(
-      `${origin}/login?error=${encodeURIComponent(providerError)}`,
+    return (
+      expired ??
+      NextResponse.redirect(
+        `${origin}/login?error=${encodeURIComponent(providerError)}`,
+      )
     );
   }
 
@@ -41,20 +53,32 @@ export async function GET(request: NextRequest) {
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(`${origin}${next}`);
-    return NextResponse.redirect(
-      `${origin}/login?error=${encodeURIComponent(error.message)}`,
+    return (
+      expired ??
+      NextResponse.redirect(
+        `${origin}/login?error=${encodeURIComponent(error.message)}`,
+      )
     );
   }
 
   if (tokenHash && type) {
-    const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+    const { error } = await supabase.auth.verifyOtp({
+      type,
+      token_hash: tokenHash,
+    });
     if (!error) return NextResponse.redirect(`${origin}${next}`);
-    return NextResponse.redirect(
-      `${origin}/login?error=${encodeURIComponent(error.message)}`,
+    return (
+      expired ??
+      NextResponse.redirect(
+        `${origin}/login?error=${encodeURIComponent(error.message)}`,
+      )
     );
   }
 
-  return NextResponse.redirect(
-    `${origin}/login?error=${encodeURIComponent("That sign-in link was incomplete or has already been used.")}`,
+  return (
+    expired ??
+    NextResponse.redirect(
+      `${origin}/login?error=${encodeURIComponent("That sign-in link was incomplete or has already been used.")}`,
+    )
   );
 }
