@@ -39,6 +39,7 @@ import {
   type Deployment,
   type Project,
 } from "@/lib/engineering/metrics";
+import {storeSchema} from "@/lib/engineering/storage";
 import { example } from "@/lib/engineering/sample";
 import { download, Modal, type Context } from "./shared";
 import { Overview, Deployments, Services, Forecast } from "./Delivery";
@@ -109,6 +110,7 @@ const pages = {
 export function Workbench({ view, catalog }: Props) {
   const [store, set] = useState(initial);
   const latest = useRef(store);
+  const persisted = useRef<string|null|undefined>(undefined);
   const [ready, mount] = useState(false);
   const [warning, warn] = useState("");
   const [dialog, open] = useState<Dialog>(null);
@@ -120,11 +122,12 @@ export function Workbench({ view, catalog }: Props) {
     try {
       const raw = localStorage.getItem(storageKey);
       if (raw) {
-        const parsed: Store = JSON.parse(raw);
+        const parsed: Store = storeSchema.parse(JSON.parse(raw));
         if (!parsed.projects.some((p) => p.id === parsed.id)) throw Error();
         latest.current = parsed;
         set(parsed);
       }
+      persisted.current=raw;
       collapse(localStorage.getItem("dal.compact") === "true");
     } catch {
       warn("Could not read browser storage. Export your work before leaving.");
@@ -149,7 +152,13 @@ export function Workbench({ view, catalog }: Props) {
     latest.current = next;
     set(next);
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
+      if(persisted.current!==localStorage.getItem(storageKey)){
+        warn("Browser data changed or needs recovery. Download your work before reloading. The original data has been preserved.");
+        return;
+      }
+      const raw=JSON.stringify(next);
+      localStorage.setItem(storageKey,raw);
+      persisted.current=raw;
       warn("");
     } catch {
       warn(
@@ -340,7 +349,7 @@ export function Workbench({ view, catalog }: Props) {
           </div>
         </header>
         <main id="main" className="en-content" tabIndex={-1}>
-          {warning && <p role="alert">{warning}</p>}
+          {warning && <div role="alert">{warning} <button className="en-link" onClick={()=>download("local-backup.json",JSON.stringify(store))}>Download local backup</button></div>}
           <div className="en-row en-head">
             <h1>
               {view === "overview" ? "Engineering overview" : views[view]}
