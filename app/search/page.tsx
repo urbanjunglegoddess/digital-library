@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   title: "Search",
   description:
     "Full-text search across every documented component, filtered by category, tag, language target and visual style.",
+  alternates: { canonical: "/search" },
 };
 
 export const dynamic = "force-dynamic";

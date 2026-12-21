@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import "@/styles/home.css";
 import {
@@ -6,8 +7,17 @@ import {
   getCategories,
 } from "@/lib/content";
 
+export const metadata: Metadata = {
+  title: "Library overview",
+  description:
+    "The component library at a glance: what it holds, the three ways in, what it builds and what you get back.",
+  // Without its own canonical this page inherits the root layout's "/", which
+  // tells search engines /library is a duplicate of the Engineering home.
+  alternates: { canonical: "/library" },
+};
+
 /**
- * Home / landing — the "spec sheet" front door.
+ * Library overview — the "spec sheet" front door to the component library.
  * Light ground, numbered sections, real counts read from content/docs.
  * The composer lives behind the primary CTA; the portal is at /portal.
  */
@@ -57,7 +67,7 @@ const ENTRIES = [
 const TARGET_COUNT = 12;
 const CATEGORY_TOTAL = 10;
 
-export default function Home() {
+export default function LibraryOverview() {
   const components = getAllComponents();
   const categories = getCategories();
 

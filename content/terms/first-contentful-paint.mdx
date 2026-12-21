@@ -1,0 +1,82 @@
+---
+term: First Contentful Paint (FCP)
+slug: first-contentful-paint
+domain: Web Performance
+status: researched
+summary: "The time from navigation until the browser first renders any text, image or other content on the page."
+aliases: [FCP]
+tags: [performance, loading, metrics, paint-timing]
+sources:
+  - title: "web.dev — First Contentful Paint (FCP)"
+    url: https://web.dev/articles/fcp
+    kind: reference
+  - title: "W3C — Paint Timing"
+    url: https://w3c.github.io/paint-timing/
+    kind: primary
+  - title: "MDN — PerformancePaintTiming"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/PerformancePaintTiming
+    kind: reference
+related: [largest-contentful-paint, cumulative-layout-shift, interaction-to-next-paint]
+---
+
+This entry is authored to the Dictionary / Term Asset Template — the same bar
+every term clears.
+
+## 1 · Definition
+**First Contentful Paint (FCP)** is the time from when navigation starts until
+the browser first renders any *content* from the DOM. Content here means text,
+an image (including a CSS background image), an SVG, or a non-white
+`<canvas>`. It is the user's first sign that the page is actually loading.
+
+It is **not** a Core Web Vital and not the same as Largest Contentful Paint:
+FCP is the *first* content, however small. A spinner or a single line of text
+counts.
+
+## 2 · Etymology & origin
+Defined by the W3C **Paint Timing** specification and exposed to pages as a
+`paint` performance entry named `first-contentful-paint`, alongside
+`first-paint`. It became a standard Lighthouse and Chrome UX Report metric well
+before Core Web Vitals existed, and it is now treated as a supporting
+diagnostic for LCP.
+
+## 3 · Operation instances — Common
+- **Render-blocking CSS and scripts.** Stylesheets and synchronous scripts in `<head>` hold back the first paint.
+- **Slow server response.** A long Time to First Byte pushes FCP back one-for-one.
+- **Invisible text during font load.** Text set in a web font with `font-display: block` isn't painted until the font arrives.
+
+## 4 · Operation instances — Rare
+- **Skeleton screens.** A skeleton or spinner gives a fast FCP while the real content (and LCP) arrive much later.
+- **White canvas.** A `<canvas>` that has drawn nothing but white does not count as contentful.
+- **Iframe content.** What paints inside a cross-origin iframe is not part of the parent page's FCP.
+
+## 5 · Research findings
+web.dev documents the thresholds: an FCP of **1.8 s or less** is "good",
+1.8–3 s "needs improvement", and above 3 s "poor", assessed at the **75th
+percentile** of page loads. Because a page can't show its largest content
+before showing any content, FCP is effectively a lower bound on LCP. The gap
+between the two is a useful diagnostic.
+
+## 6 · Proven occurrences
+- **Specified as a browser API.** `first-contentful-paint` entries are observable through `PerformanceObserver` (type `paint`), per W3C Paint Timing, and are supported across major browsers.
+
+## 7 · Distinctions & commonly confused with
+- **First Paint (FP)** is the first pixel of *anything*, even a background colour. FCP requires DOM content.
+- **Largest Contentful Paint (LCP)** is when the largest element renders. It is the Core Web Vital; FCP supports it.
+- **Time to First Byte (TTFB)** is when the first byte of the response arrives, before anything can paint.
+
+## 8 · Usage & register
+Used in performance audits, Lighthouse reports and loading diagnostics. FCP is
+usually read *against* LCP rather than on its own.
+
+> "FCP is 0.9 s but LCP is 3.4 s, so the shell is fast and the hero image is
+> the problem."
+
+## 9 · Related terms
+[Largest Contentful Paint](/dictionary/largest-contentful-paint) ·
+[Cumulative Layout Shift](/dictionary/cumulative-layout-shift) ·
+[Interaction to Next Paint](/dictionary/interaction-to-next-paint)
+
+## 10 · Sources & evidence
+- web.dev — *First Contentful Paint (FCP)* (definition and thresholds).
+- W3C — *Paint Timing* (the primary specification).
+- MDN — *PerformancePaintTiming* (the Performance API interface).

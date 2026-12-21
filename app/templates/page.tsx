@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Template Hub",
   description:
     "Curated compositions you can edit: add and remove components, reorder them, and preview under any skin.",
+  alternates: { canonical: "/templates" },
 };
 
 /**

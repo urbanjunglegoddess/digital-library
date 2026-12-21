@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   // Bare title: the root layout's title template appends the site name.
   title: "Knowledge Hub",
   description: `The reference library: every component documented, previewable across ${ALL_STYLES.length} visual styles, and copy-ready across language targets — browse by category and tag.`,
+  alternates: { canonical: "/knowledge" },
 };
 
 export default function KnowledgeHubPage() {

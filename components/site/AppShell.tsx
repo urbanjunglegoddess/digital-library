@@ -12,19 +12,25 @@ import {
 import "@/styles/shell.css";
 
 /**
- * Global app shell — the ten product surfaces, at three sizes.
+ * Global app shell — the twelve product surfaces, at three sizes.
  *
  *   ≥1024px   full 256px rail, grouped, label + hint; collapsible to a 72px
  *             icon rail via the header toggle (remembered per browser)
  *   768–1023  64px icon rail (labels move into title/aria-label)
- *   ≤767px    bottom tab bar of four plus More, the other five in the sheet
+ *   ≤767px    bottom tab bar of four plus More, the other eight in the sheet
  *
  * The rail groups the surfaces into the path you actually walk — Overview
  * (where you are) → Library (find) → Create (make) → Account (configure) —
- * instead of a flat nine-item wall. The mobile tab bar is a five-column grid,
- * so exactly four surfaces may carry a `tab`; Portal and Dashboard are status
+ * instead of a flat wall. The mobile tab bar is a five-column grid, so
+ * exactly four surfaces may carry a `tab`; Portal and Dashboard are status
  * surfaces you visit deliberately, not in passing, so they live in the sheet
  * and Search takes the slot.
+ *
+ * Two front doors, deliberately distinct: Engineering (/) is the workbench
+ * home and renders its own shell (see AppShell below); Library overview
+ * (/library) is the catalog's landing page. The catalog itself is the
+ * Knowledge Hub — "Library" alone is never used as a label, so the three
+ * never read as the same place.
  */
 
 type NavGroup = "Overview" | "Library" | "Create" | "Account";
@@ -44,12 +50,13 @@ interface Surface {
 
 const SURFACES: Surface[] = [
   // Overview — where you are and what the library is doing.
-  { href: "/", label: "Engineering", glyph: "◈", hint: "Project overview", group: "Overview", tab: "Home" },
-  { href: "/library", label: "Library home", glyph: "◇", hint: "Explore the catalog", group: "Overview" },
+  { href: "/", label: "Engineering", glyph: "◈", hint: "Delivery & site reviews", group: "Overview", tab: "Home" },
+  { href: "/library", label: "Library overview", glyph: "◇", hint: "What the library holds", group: "Overview" },
   { href: "/portal", label: "Portal", glyph: "⇄", hint: "Where items move", group: "Overview" },
   { href: "/dashboard", label: "Dashboard", glyph: "▤", hint: "Where items report", group: "Overview" },
   // Library — find and reference.
-  { href: "/knowledge", label: "Knowledge Hub", glyph: "❋", hint: "Reference library", group: "Library", tab: "Library" },
+  { href: "/knowledge", label: "Knowledge Hub", glyph: "❋", hint: "Component catalog", group: "Library", tab: "Library" },
+  { href: "/reference", label: "Reference", glyph: "§", hint: "Styles & taxonomies", group: "Library" },
   { href: "/dictionary", label: "Dictionary", glyph: "❡", hint: "Terms & definitions", group: "Library" },
   { href: "/search", label: "Search", glyph: "⌕", hint: "Find anything", group: "Library", tab: "Search" },
   { href: "/templates", label: "Template Hub", glyph: "❐", hint: "Starters & kits", group: "Library" },
@@ -147,7 +154,7 @@ function LibraryShell({ children, pathname }: { children: React.ReactNode; pathn
   return (
     <div className="app">
       {/* First focusable thing on every page: lets keyboard and screen-reader
-          users jump the nine-item rail instead of tabbing through it on each
+          users jump the rail instead of tabbing through it on each
           navigation. Visible only while focused. */}
       <a href="#main" className="skip-link">
         Skip to content

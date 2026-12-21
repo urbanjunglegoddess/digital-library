@@ -30,7 +30,9 @@ export const metadata: Metadata = {
     "UI components",
     "Urban Jungle Goddess",
   ],
-  alternates: { canonical: "/" },
+  // No site-wide canonical: a default here is inherited by every page that
+  // does not set its own, declaring them all duplicates of the home page.
+  // Each indexable page sets `alternates.canonical` to its own path.
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
