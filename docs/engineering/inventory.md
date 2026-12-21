@@ -40,9 +40,6 @@ Targets that produce code: html, react, react-ts (3 of 12).
 
 | Severity | Finding | Where | Repair |
 | -------- | ------- | ----- | ------ |
-| warn | Copy says every component is "audited for accessibility"; 0 of 102 documents have status audited. | `app/library/page.tsx:94` | [#26](https://github.com/urbanjunglegoddess/digital-library/issues/26) |
-| warn | Shows categories out of 10; the catalog has 9. | `app/library/page.tsx:68` | [#26](https://github.com/urbanjunglegoddess/digital-library/issues/26) |
-| warn | Advertises 12 language targets; 3 produce code (html, react, react-ts). The rest are listed but disabled. | `app/library/page.tsx:67` | [#26](https://github.com/urbanjunglegoddess/digital-library/issues/26) |
 | warn | 48 of 102 documents have no live renderer and fall back to the generic preview. | `content/docs/audio.mdx`<br>`content/docs/avatar-group.mdx`<br>`content/docs/bottom-tabs.mdx`<br>`content/docs/calendar-full-view.mdx`<br>`content/docs/carousel.mdx` | [#42](https://github.com/urbanjunglegoddess/digital-library/issues/42) |
 
 ## Routes

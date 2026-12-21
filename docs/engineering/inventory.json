@@ -88,33 +88,6 @@
   ],
   "findings": [
     {
-      "id": "claim:audited",
-      "severity": "warn",
-      "message": "Copy says every component is \"audited for accessibility\"; 0 of 102 documents have status audited.",
-      "refs": [
-        "app/library/page.tsx:94"
-      ],
-      "issue": 26
-    },
-    {
-      "id": "claim:CATEGORY_TOTAL",
-      "severity": "warn",
-      "message": "Shows categories out of 10; the catalog has 9.",
-      "refs": [
-        "app/library/page.tsx:68"
-      ],
-      "issue": 26
-    },
-    {
-      "id": "claim:TARGET_COUNT",
-      "severity": "warn",
-      "message": "Advertises 12 language targets; 3 produce code (html, react, react-ts). The rest are listed but disabled.",
-      "refs": [
-        "app/library/page.tsx:67"
-      ],
-      "issue": 26
-    },
-    {
       "id": "reference-only",
       "severity": "warn",
       "message": "48 of 102 documents have no live renderer and fall back to the generic preview.",
