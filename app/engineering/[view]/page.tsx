@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { views, type View } from "@/lib/engineering/routes";
-import { getAllComponents } from "@/lib/content";
+import { workspaceIndex } from "@/lib/workspace-index";
 import { Workbench } from "@/components/engineering/Workbench";
 
 export const dynamicParams = false;
@@ -23,7 +23,7 @@ export default async function Page({ params }: Props) {
   return (
     <Workbench
       view={view}
-      catalog={getAllComponents().map(({ slug, name }) => ({ slug, name }))}
+      catalog={workspaceIndex()}
     />
   );
 }
