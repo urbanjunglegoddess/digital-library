@@ -1,0 +1,91 @@
+---
+term: Cumulative Layout Shift (CLS)
+slug: cumulative-layout-shift
+domain: Web Performance
+status: researched
+summary: "A Core Web Vital that scores how much visible content unexpectedly moves around while a page is open."
+aliases: [CLS, layout shift, layout instability]
+tags: [performance, core-web-vitals, visual-stability, metrics]
+sources:
+  - title: "web.dev — Cumulative Layout Shift (CLS)"
+    url: https://web.dev/articles/cls
+    kind: reference
+  - title: "WICG — Layout Instability API"
+    url: https://wicg.github.io/layout-instability/
+    kind: primary
+  - title: "MDN — LayoutShift"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/LayoutShift
+    kind: reference
+  - title: "web.dev — Evolving the CLS metric"
+    url: https://web.dev/articles/evolving-cls
+    kind: research
+related: [largest-contentful-paint, interaction-to-next-paint, first-contentful-paint]
+---
+
+This entry is authored to the Dictionary / Term Asset Template — the same bar
+every term clears.
+
+## 1 · Definition
+**Cumulative Layout Shift (CLS)** is a unitless score for the *unexpected*
+movement of visible elements during a page's life. Each shift is scored as
+**impact fraction × distance fraction**: how much of the viewport the moving
+elements affect, times how far they moved relative to the viewport. CLS reports
+the largest burst ("session window") of those shifts. It is one of Google's
+**Core Web Vitals**.
+
+It is **not** a measure of animation or of movement the user asked for. Shifts
+within 500 ms of a tap, click or keypress are excluded, and so are CSS
+`transform` animations, which don't move layout. Rule of thumb: CLS is the
+"I went to tap *Cancel* and hit *Buy*" metric.
+
+## 2 · Etymology & origin
+Introduced by the Chrome team with the **Web Vitals** initiative in 2020. It
+is built on the WICG **Layout Instability API**, which exposes each shift to
+pages as a `layout-shift` performance entry. In 2021 the aggregation changed
+from summing every shift over the page's life to taking the worst **session
+window**, so long-lived pages were no longer penalised just for staying open.
+
+## 3 · Operation instances — Common
+- **Images without dimensions.** An `<img>` with no `width`/`height` (or `aspect-ratio`) takes up no space until it loads, then pushes the content below it down.
+- **Late-injected ads and embeds.** An ad slot or third-party widget that expands after first paint.
+- **Web-font swap.** A fallback font replaced by a web font with different metrics, which reflows the text.
+
+## 4 · Operation instances — Rare
+- **Banners inserted above content.** A cookie or announcement bar pushed in at the top of the page, rather than overlaid, moves everything under it.
+- **Shifts during back/forward-cache restores and SPA route changes.** These can count even though no new document loaded.
+- **Layout-affecting animation.** Animating `top`/`height` instead of `transform` registers a shift on every frame.
+
+## 5 · Research findings
+web.dev documents the thresholds: a CLS of **0.1 or less** is "good",
+0.1–0.25 "needs improvement", and above 0.25 "poor", assessed at the **75th
+percentile** of page loads. The session-window definition groups shifts that
+happen less than 1 s apart, caps a window at 5 s, and reports the
+highest-scoring window. The research behind that change is in *Evolving the
+CLS metric*.
+
+## 6 · Proven occurrences
+- **Specified as a browser API.** `layout-shift` entries, with `value`, `hadRecentInput` and `sources`, are observable through `PerformanceObserver` in Chromium browsers, per the Layout Instability API.
+- **Part of Google's page-experience signals.** CLS is one of the three Core Web Vitals named in Google Search Central's page-experience documentation.
+
+## 7 · Distinctions & commonly confused with
+- **Largest Contentful Paint (LCP)** measures *when* the main content appears; CLS measures whether content *stays put*. A page can paint fast and still be unstable.
+- **Jank / dropped frames.** Those are smoothness problems; CLS counts only geometric movement of laid-out elements.
+- **Expected movement.** Expanding an accordion the user clicked is not a CLS problem; the 500 ms input exclusion covers it.
+
+## 8 · Usage & register
+Used by front-end, performance and SEO practitioners. Say which percentile and
+form factor you mean, and remember the score is unitless: "0.08", not "0.08 s".
+
+> "Mobile p75 CLS jumped to 0.31. The new promo banner is inserted above the
+> hero instead of overlaying it."
+
+## 9 · Related terms
+[Largest Contentful Paint](/dictionary/largest-contentful-paint) ·
+[Interaction to Next Paint](/dictionary/interaction-to-next-paint) ·
+[First Contentful Paint](/dictionary/first-contentful-paint)
+
+## 10 · Sources & evidence
+- web.dev — *Cumulative Layout Shift (CLS)* (thresholds, scoring, exclusions).
+- WICG — *Layout Instability API* (the primary specification).
+- MDN — *LayoutShift* (the Performance API interface).
+- web.dev — *Evolving the CLS metric* (the session-window research).

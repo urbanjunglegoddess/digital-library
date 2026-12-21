@@ -121,6 +121,18 @@ All five roadmap phases are implemented against the live project
 - **Phase 5 —** sitemap, robots, canonical/OG metadata, skip link, reduced-motion,
   and a static-first render (118 prerendered pages; only per-user routes are dynamic).
 
+### Surface map (front doors)
+- `/` — **Engineering** workbench (home; own shell, browser-only project data). Other views at
+  `/engineering/<view>`; `/engineering` and `/engineering/overview` 308 to `/`.
+- `/library` — **Library overview**, the catalog's landing page (not a second catalog).
+- `/knowledge` — **Knowledge Hub**, the component catalog. `/reference` system docs, `/dictionary` terms.
+- `/portal`, `/dashboard` — gated, per-user. Labels match between `components/site/AppShell.tsx`
+  and `components/engineering/Workbench.tsx`; never label anything just "Library".
+- The library rail also links straight to `/engineering/analyzer` (Website Analyzer).
+- Every indexable page sets its own `alternates.canonical` — the root layout deliberately has none.
+- `browser-tests/navigation.spec.ts` (`npm run smoke`) holds roadmap #30's acceptance checks: project kept
+  across analysis → component → playground → Back, reload, direct entry, collapsed rail, mobile tabs.
+
 ### Migrations
 | File | What it adds |
 | ---- | ------------ |

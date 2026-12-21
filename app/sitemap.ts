@@ -3,6 +3,7 @@ import { getAllComponents } from "@/lib/content";
 import { getAllReference } from "@/lib/reference";
 import { getAllTerms } from "@/lib/dictionary";
 import { SITE_URL } from "@/lib/site";
+import { views } from "@/lib/engineering/routes";
 
 /**
  * sitemap.xml — every publicly indexable page.
@@ -60,5 +61,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  return [...staticRoutes, ...components, ...references, ...terms];
+  // The overview is "/" (listed above); every other workbench view is its own
+  // static page. The workbench's project data is per-browser, so these pages
+  // carry the tools, not anyone's data.
+  const engineering: MetadataRoute.Sitemap = Object.keys(views)
+    .filter((view) => view !== "overview")
+    .map((view) => ({
+      url: `${SITE_URL}/engineering/${view}`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    }));
+
+  return [...staticRoutes, ...engineering, ...components, ...references, ...terms];
 }
