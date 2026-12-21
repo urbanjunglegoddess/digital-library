@@ -169,6 +169,7 @@ export function AuthForm({
           </>
         )}
 
+        {!isSignUp && <Link className="auth__alt" href="/recover">Forgot your password?</Link>}
         <p className="auth__alt">
           {isSignUp ? (
             <>

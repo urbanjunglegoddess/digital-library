@@ -31,13 +31,20 @@ export interface FormState {
  */
 function safeNext(value: FormDataEntryValue | null): string {
   const next = typeof value === "string" ? value : "";
-  if (!next.startsWith("/") || next.startsWith("//")) return "/account";
+  if (
+    !next.startsWith("/") ||
+    next.startsWith("//") ||
+    /[\\\x00-\x1f]/.test(next)
+  )
+    return "/account";
   return next;
 }
 
 function readCredentials(formData: FormData) {
   return {
-    email: String(formData.get("email") ?? "").trim().toLowerCase(),
+    email: String(formData.get("email") ?? "")
+      .trim()
+      .toLowerCase(),
     password: String(formData.get("password") ?? ""),
     next: safeNext(formData.get("next")),
   };
@@ -56,7 +63,9 @@ async function siteOrigin(): Promise<string> {
   // without extra configuration.
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  const proto =
+    h.get("x-forwarded-proto") ??
+    (host.startsWith("localhost") ? "http" : "https");
   return `${proto}://${host}`;
 }
 
@@ -129,7 +138,9 @@ export async function signInWithMagicLink(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
   const next = safeNext(formData.get("next"));
 
   if (!email) return { error: "Enter your email address." };
@@ -185,4 +196,62 @@ export async function updateProfile(
   revalidatePath("/account");
   revalidatePath("/settings");
   return { notice: "Profile saved." };
+}
+
+export async function requestRecovery(
+  _state: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const email = String(form.get("email") ?? "").trim();
+  if (!email) return { error: "Enter your account email." };
+  const origin =
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL
+      : null);
+  if (!origin)
+    return {
+      error:
+        "Password recovery requires a configured site URL. Try signing in by email link.",
+    };
+  try {
+    const db = await createClient();
+    const { error } = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: new URL("/auth/callback?next=%2Frecover%3Fupdate%3D1", origin)
+        .href,
+    });
+    if (error?.status === 429)
+      return { error: "Too many requests. Wait before trying again." };
+    if (error && (!error.status || error.status >= 500))
+      return { error: "Email service unavailable. Please try again." };
+    return {
+      notice:
+        "If an account matches, open the email link in this browser to choose a new password.",
+    };
+  } catch {
+    return { error: "Account service unavailable. Try again later." };
+  }
+}
+export async function updatePassword(
+  _state: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const password = String(form.get("password") ?? "");
+  if (password.length < 8 || password !== form.get("confirm"))
+    return { error: "Enter matching passwords of at least 8 characters." };
+  try {
+    const db = await createClient();
+    const { data } = await db.auth.getUser();
+    if (!data.user)
+      return { error: "The link has expired. Request a new email." };
+    const { error } = await db.auth.updateUser({ password });
+    if (error)
+      return {
+        error:
+          "Password update failed. Use a different password or request a fresh link.",
+      };
+    return { notice: "Password changed. You can now return to your account." };
+  } catch {
+    return { error: "Account service unavailable. Try again later." };
+  }
 }

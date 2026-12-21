@@ -71,7 +71,7 @@
 }
 .intake form .intake-consent {
   display: flex;
-  align-items: start;
+  align-items: flex-start;
   gap: 10px;
   font-weight: 400;
 }
@@ -98,4 +98,34 @@
 }
 .intake [role="alert"] {
   color: #981a23;
+}
+.intake .intake-links {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  border-top: 1px solid #cfdcd8;
+  margin-top: 26px;
+  padding: 16px 0 0;
+  gap: 10px 18px;
+  font-size: 15px;
+}
+.intake .intake-links :is(a, button) {
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 7px 0;
+  background: none;
+  color: var(--brand);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+.intake .intake-steps {
+  list-style: decimal;
+  padding-left: 24px;
+}
+.intake .intake-steps li, article.intake p {
+  margin-block: 14px;
 }

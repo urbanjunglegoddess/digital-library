@@ -44,6 +44,9 @@ import { storeSchema } from "@/lib/engineering/storage";
 import { example } from "@/lib/engineering/sample";
 import { download, Modal, type Context } from "./shared";
 import { Overview, Deployments, Services, Forecast } from "./Delivery";
+import { Client } from "./Client";
+import { Work } from "./Work";
+import { History } from "./History";
 import { Intelligence } from "./Intelligence";
 import { Studio } from "./Studio";
 import { Website } from "./Website";
@@ -58,6 +61,8 @@ const groups = [
     name: "Workspace",
     items: [
       ["/", views.overview, LayoutDashboard],
+      ["/engineering/work", views.work, Check],
+      ["/engineering/history", views.history, HardDrive],
       ["/engineering/studio", views.studio, PanelsTopLeft],
       ["/engineering/analyzer", views.analyzer, ScanLine],
       ["/engineering/deployments", views.deployments, Rocket],
@@ -65,6 +70,7 @@ const groups = [
       ["/engineering/intelligence", views.intelligence, Layers],
       ["/engineering/forecast", views.forecast, ChartNoAxesCombined],
       ["/engineering/reports", views.reports, FileText],
+      ["/engineering/client", views.client, Download],
     ],
   },
   {
@@ -103,6 +109,9 @@ type Dialog =
   | null;
 const pages = {
   overview: Overview,
+  client: Client,
+  work: Work,
+  history: History,
   intelligence: Intelligence,
   studio: Studio,
   deployments: Deployments,
@@ -193,6 +202,20 @@ export function Workbench({ view, catalog }: Props) {
     project,
     update,
     a,
+    restore: (incoming, copy) => {
+      const existing = latest.current.projects;
+      const duplicate = copy || existing.some((p) => p.id === incoming.id);
+      const restored = duplicate
+        ? {
+            ...incoming,
+            synthetic: incoming.id === "example" || incoming.synthetic,
+            id: crypto.randomUUID(),
+            revision: 0,
+            name: incoming.name.slice(0, 42) + " (copy)",
+          }
+        : incoming;
+      save({ id: restored.id, end: "", projects: [...existing, restored] });
+    },
     inspect: (e) => {
       edit(e);
       open("log");
@@ -316,7 +339,7 @@ export function Workbench({ view, catalog }: Props) {
               <strong>{project.name}</strong>
               <ChevronDown />
             </button>
-            {project.id === "example" && (
+            {(project.id === "example" || project.synthetic) && (
               <span className="en-sample">Sample</span>
             )}
           </div>

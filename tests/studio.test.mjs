@@ -28,3 +28,24 @@ test("complete application only uses packaged files and validated settings", asy
     projectZip({ ...config, sections: ["Goals", "Goals", "Goals"] }),
   );
 });
+import { configSchema } from "../lib/studio/brief.ts";
+test("supporting pages validate unique paths and preserve order across upgrades", async () => {
+  const p = config.pages[0];
+  assert.deepEqual(
+    configSchema.parse({ ...config, pages: undefined }).pages,
+    [],
+  );
+  for (const pages of [
+    [p, p],
+    [{ ...p, slug: "../secret" }],
+    [{ ...p, layout: "html" }],
+  ])
+    await assert.rejects(projectZip({ ...config, pages }));
+  const pages = [{ ...p, slug: "about" }, p];
+  assert.deepEqual(configSchema.parse({ ...config, pages }).pages, pages);
+  assert.ok(
+    (await projectZip({ ...config, pages })).includes(
+      Buffer.from("app/info/[slug]/page.tsx"),
+    ),
+  );
+});

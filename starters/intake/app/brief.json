@@ -5,5 +5,17 @@
   "theme": "Forest",
   "budget": true,
   "timeline": true,
-  "sections": ["Goals", "Approach", "Contact"]
+  "sections": [
+    "Goals",
+    "Approach",
+    "Contact"
+  ],
+  "pages": [
+    {
+      "title": "What happens next",
+      "slug": "process",
+      "layout": "steps",
+      "body": "We review your goals and contact you by email to clarify the scope.\nWe agree on the deliverables, budget and timeline before work begins.\nYou review the work against the agreed acceptance criteria before handoff."
+    }
+  ]
 }

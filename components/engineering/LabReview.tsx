@@ -10,6 +10,41 @@ export function LabReview({
   save: (s: SiteReport) => void;
 }) {
   const [error, set] = useState("");
+  const [running, run] = useState("");
+  function record(raw: unknown) {
+    const row = readLab(raw, site.url);
+    save({
+      ...site,
+      lab: [...(site.lab ?? []).filter((r) => r.device !== row.device), row],
+    });
+    set("");
+  }
+  async function measure(device: string) {
+    run(device);
+    set("");
+    try {
+      const url = new URL(
+        "https://www.googleapis.com/pagespeedonline/v5/runPagespeed",
+      );
+      url.searchParams.set("url", site.url);
+      url.searchParams.set("strategy", device);
+      for (const name of ["performance", "accessibility", "seo"])
+        url.searchParams.append("category", name);
+      const result = await fetch(url, {
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        signal: AbortSignal.timeout(90000),
+      });
+      if (!result.ok) throw Error();
+      record((await result.json()).lighthouseResult);
+    } catch {
+      set(
+        "PageSpeed did not return a usable report for this exact URL. Check the address or import a Lighthouse file. Public requests can be rate limited.",
+      );
+    } finally {
+      run("");
+    }
+  }
   return (
     <details>
       <summary className="en-link">
@@ -21,7 +56,27 @@ export function LabReview({
           report. Import mobile and desktop files separately. Only the metrics
           and failed audit names stay in this project.
         </p>
+        <p>
+          To run a remote browser test, choose a device below. This shares the
+          full page address with Google PageSpeed Insights. Use only public
+          pages you have permission to test.
+        </p>
+        <div className="en-flex en-wrap">
+          {["mobile", "desktop"].map((device) => (
+            <button
+              className="en-btn"
+              key={device}
+              disabled={!!running}
+              onClick={() => measure(device)}
+            >
+              {running === device
+                ? "Measuring…"
+                : "Send URL to Google · " + device}
+            </button>
+          ))}
+        </div>
         <input
+          disabled={!!running}
           type="file"
           accept=".json"
           aria-label="Import Lighthouse report"
@@ -30,15 +85,7 @@ export function LabReview({
             if (!file) return;
             try {
               if (file.size > 15000000) throw Error();
-              const row = readLab(JSON.parse(await file.text()), site.url);
-              save({
-                ...site,
-                lab: [
-                  ...(site.lab ?? []).filter((r) => r.device !== row.device),
-                  row,
-                ],
-              });
-              set("");
+              record(JSON.parse(await file.text()));
             } catch {
               set("Use Lighthouse JSON under 15 MB from the exact same page.");
             }

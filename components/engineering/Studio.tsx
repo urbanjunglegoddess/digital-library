@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowUp, Download, ArrowDown, FileCode2 } from "lucide-react";
+import { PageEditor } from "./Pages";
+import { Information } from "@/starters/intake/app/Information";
 import Intake from "@/starters/intake/app/Intake";
 import initial from "@/starters/intake/app/brief.json";
 import { configSchema, suggest } from "@/lib/studio/brief";
 import { type Context, download } from "./shared";
 
 export function Studio({ project, update }: Context) {
+  const [active, show] = useState(-1);
   const [busy, set] = useState(false);
   const [message, notify] = useState("");
   const [review, choose] = useState(-1);
@@ -178,6 +181,11 @@ export function Studio({ project, update }: Context) {
             />
             Ask for a date
           </label>
+          <PageEditor
+            pages={config.pages}
+            show={show}
+            onChange={(pages) => patch({ pages })}
+          />
           {config.sections.map((s, i) => (
             <div key={s} className="en-row">
               {s}
@@ -241,7 +249,16 @@ export function Studio({ project, update }: Context) {
         <section className="en-stack">
           <h2>Live preview</h2>
           <p>Try the form with sample details. The preview sends nothing.</p>
-          <Intake preview config={config} />
+          {config.pages[active] ? (
+            <>
+              <button className="en-link" onClick={() => show(-1)}>
+                Back to intake form
+              </button>
+              <Information config={config} active={active} onPage={show} />
+            </>
+          ) : (
+            <Intake preview config={config} onPage={show} />
+          )}
         </section>
       </div>
       <section className="en-card en-stack">
