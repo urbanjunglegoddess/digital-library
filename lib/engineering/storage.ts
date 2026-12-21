@@ -1,3 +1,4 @@
+import { labSchema } from "./review";
 import { z } from "zod";
 
 export const eventSchema = z.object({
@@ -9,6 +10,7 @@ export const eventSchema = z.object({
   recovery: z.number().nonnegative().nullable(),
 });
 const site = z.object({
+  lab: z.array(labSchema).max(2).optional(),
   url: z.url({ protocol: /^https?$/ }),
   at: z.iso.datetime(),
   title: z.string(),
