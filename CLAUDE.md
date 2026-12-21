@@ -112,14 +112,15 @@ All five roadmap phases are implemented against the live project
 
 - **Phase 0 —** `.env.local` holds the real keys; `/api/health` reports a live connection.
   The Supabase-ownership question below is **resolved**.
-- **Phase 1 —** 98 component docs render from `content/docs`, prerendered as static HTML.
-- **Phase 2 —** the catalog is mirrored into Postgres (98 components, 9 categories, 155 tags,
+- **Phase 1 —** 102 component docs render from `content/docs`, prerendered as static HTML.
+  Live counts and known gaps: `docs/engineering/inventory.md` (`npm run inventory -- --write`).
+- **Phase 2 —** the catalog is mirrored into Postgres (98 components at the last recorded seed, 9 categories, 155 tags,
   601 snippets, 2,921 style links) and searchable at `/search` in ~40–150 ms.
 - **Phase 3 —** Supabase Auth (password + magic link + optional OAuth), `profiles`,
   collections. `npm run verify:rls` proves the authorization boundary, 12 checks.
 - **Phase 4 —** Storage uploads, saved templates, ZIP export, web-search proxy.
 - **Phase 5 —** sitemap, robots, canonical/OG metadata, skip link, reduced-motion,
-  and a static-first render (118 prerendered pages; only per-user routes are dynamic).
+  and a static-first render (152 pages generated at build; only per-user routes are dynamic).
 
 ### Surface map (front doors)
 - `/` — **Engineering** workbench (home; own shell, browser-only project data). Other views at
@@ -150,6 +151,7 @@ npm run db:push      # apply pending migrations
 npm run db:seed      # port content/docs into Supabase (idempotent)
 npm run verify:rls   # prove the RLS boundary still holds (12 checks, direct to Postgres)
 npm run verify:app   # authenticated end-to-end over HTTP (13 checks, server must be running)
+npm run inventory    # coverage report; exits 1 on an error finding (add -- --write to refresh docs/engineering/inventory.md)
 ```
 
 ### Three notes for whoever picks this up
