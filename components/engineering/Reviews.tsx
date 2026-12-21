@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ArrowLeft, Download } from "lucide-react";
 import { playbooks } from "@/lib/engineering/playbooks";
 import {
@@ -12,6 +12,10 @@ import { CopyButton, download, type Context } from "./shared";
 
 export function Playbooks({ project, update }: Context) {
   const [selected, set] = useState(-1);
+  useEffect(() => {
+    const title = new URLSearchParams(location.search).get("book");
+    if (title) set(playbooks.findIndex((b) => b.title === title));
+  }, []);
   const book = playbooks[selected];
   if (!book)
     return (

@@ -42,7 +42,7 @@ export function Playground({ tray, initialSlug }: { tray: TrayItem[]; initialSlu
   // Honor the defaults saved in Settings (applied post-mount to avoid a
   // hydration mismatch).
   useEffect(() => {
-    const s = getPref(PREF_SKIN);
+    const s = new URLSearchParams(location.search).get("skin") ?? getPref(PREF_SKIN);
     const t = getPref(PREF_TARGET);
     if (s && ALL_STYLES.includes(s as (typeof ALL_STYLES)[number])) setSkin(s);
     if (t && ALL_TARGETS.some((x) => x.key === t)) setTarget(t);

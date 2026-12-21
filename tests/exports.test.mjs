@@ -44,3 +44,11 @@ test("preserve existing v1 projects and reject corrupt snapshots", () => {
     assert.equal(storeSchema.safeParse({ ...raw, days }).success, false);
   assert.equal(storeSchema.safeParse({ ...raw, id: "missing" }).success, false);
 });
+import {findEntries} from "../lib/engineering/find.ts";
+test("workspace search ranks titles and matches tags across ten thousand entries",()=>{
+ const rows=Array.from({length:10000},(_,i)=>({name:"Component "+i,group:"Catalog",terms:"typescript",href:"/knowledge/"+i}));
+ rows.push({name:"Button",group:"Actions",href:"/knowledge/button",terms:"typescript"});
+ const start=performance.now();
+ assert.equal(findEntries(rows,"button typescript")[0].name,"Button");
+ assert.ok(performance.now()-start<1000);
+});

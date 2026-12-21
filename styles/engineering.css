@@ -961,3 +961,40 @@
     padding: 9px;
   }
 }
+.en-quick {
+  display: flex;
+  gap: 8px 24px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.en-quick :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #bbc8d8;
+  font-size: 13px;
+  min-height: 32px;
+}
+.en-quick svg {
+  color: var(--mint);
+  width: 16px;
+}
+.en-quick :is(button, a):hover {
+  color: var(--mint);
+}
+@media (max-width: 640px) {
+  .en-quick {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .en-quick :is(button, a) {
+    font-size: 12px;
+    text-align: left;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eng * {
+    transition: none !important;
+  }
+}
