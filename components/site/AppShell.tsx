@@ -12,12 +12,12 @@ import {
 import "@/styles/shell.css";
 
 /**
- * Global app shell — the twelve product surfaces, at three sizes.
+ * Global app shell — the thirteen product surfaces, at three sizes.
  *
  *   ≥1024px   full 256px rail, grouped, label + hint; collapsible to a 72px
  *             icon rail via the header toggle (remembered per browser)
  *   768–1023  64px icon rail (labels move into title/aria-label)
- *   ≤767px    bottom tab bar of four plus More, the other eight in the sheet
+ *   ≤767px    bottom tab bar of four plus More, the other nine in the sheet
  *
  * The rail groups the surfaces into the path you actually walk — Overview
  * (where you are) → Library (find) → Create (make) → Account (configure) —
@@ -29,8 +29,9 @@ import "@/styles/shell.css";
  * Two front doors, deliberately distinct: Engineering (/) is the workbench
  * home and renders its own shell (see AppShell below); Library overview
  * (/library) is the catalog's landing page. The catalog itself is the
- * Knowledge Hub — "Library" alone is never used as a label, so the three
- * never read as the same place.
+ * Knowledge Hub — no destination in the rail is labelled just "Library"
+ * (that word is a group heading, and the mobile tab's short form of Knowledge
+ * Hub), so the three never read as the same place.
  */
 
 type NavGroup = "Overview" | "Library" | "Create" | "Account";
@@ -50,8 +51,9 @@ interface Surface {
 
 const SURFACES: Surface[] = [
   // Overview — where you are and what the library is doing.
-  { href: "/", label: "Engineering", glyph: "◈", hint: "Delivery & site reviews", group: "Overview", tab: "Home" },
+  { href: "/", label: "Engineering", glyph: "◈", hint: "Projects & delivery", group: "Overview", tab: "Home" },
   { href: "/library", label: "Library overview", glyph: "◇", hint: "What the library holds", group: "Overview" },
+  { href: "/engineering/analyzer", label: "Website Analyzer", glyph: "◎", hint: "Review a public page", group: "Overview" },
   { href: "/portal", label: "Portal", glyph: "⇄", hint: "Where items move", group: "Overview" },
   { href: "/dashboard", label: "Dashboard", glyph: "▤", hint: "Where items report", group: "Overview" },
   // Library — find and reference.
@@ -87,6 +89,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 }
 
 function LibraryShell({ children, pathname }: { children: React.ReactNode; pathname: string }) {
+  useEffect(()=>{
+    function jump(e:KeyboardEvent){
+      if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){
+        e.preventDefault();
+        location.assign("/?search=1");
+      }
+    }
+    document.addEventListener("keydown",jump);
+    return ()=>document.removeEventListener("keydown",jump);
+  },[]);
   const [moreOpen, setMoreOpen] = useState(false);
   const [viewer, setViewer] = useState<ShellViewer | null>(null);
   // Distinguishes "not signed in" from "have not asked yet", so the rail can

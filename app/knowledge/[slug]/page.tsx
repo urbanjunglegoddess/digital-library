@@ -1,7 +1,13 @@
+import { hasRenderer } from "@/lib/composer";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAllSlugs, getComponent, STYLE_NAMES } from "@/lib/content";
+import {
+  getAllSlugs,
+  getAllComponents,
+  getComponent,
+  STYLE_NAMES,
+} from "@/lib/content";
 import { StyleSwitcher } from "@/components/catalog/StyleSwitcher";
 import { CodeTabs } from "@/components/catalog/CodeTabs";
 import { Markdown } from "@/components/catalog/Markdown";
@@ -43,6 +49,17 @@ export default async function ComponentPage({
   const doc = getComponent(slug);
   if (!doc) notFound();
 
+  const related = getAllComponents()
+    .filter((c) => c.slug !== doc.slug)
+    .map((c) => ({
+      c,
+      score:
+        c.tags.filter((tag) => doc.tags.includes(tag)).length * 2 +
+        Number(c.category === doc.category),
+    }))
+    .filter((x) => x.score)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4);
   const styles = doc.styles?.length ? doc.styles : Object.keys(STYLE_NAMES);
 
   return (
@@ -87,7 +104,9 @@ export default async function ComponentPage({
           <span>
             <strong>Open in the Playground</strong>
             <span className="detail__playcta-sub">
-              Flip props and switch across every skin in the Workspace.
+              {hasRenderer(slug)
+                ? "Change props and try the generated code."
+                : "Read available snippets. Live assembly is pending."}
             </span>
           </span>
           <span aria-hidden="true">→</span>
@@ -101,6 +120,20 @@ export default async function ComponentPage({
         </section>
       )}
 
+      {!!related.length && (
+        <section className="detail__block">
+          <h2 className="detail__h2">Related by tag or category</h2>
+          <ul>
+            {related.map(({ c }) => (
+              <li key={c.slug}>
+                <Link href={"/knowledge/" + c.slug}>
+                  {c.name} · {c.category}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {doc.body && (
         <section className="detail__block">
           <Markdown>{doc.body}</Markdown>

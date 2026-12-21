@@ -1,4 +1,5 @@
 "use client";
+import { findEntries, type SearchEntry } from "@/lib/engineering/find";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -39,9 +40,15 @@ import {
   type Deployment,
   type Project,
 } from "@/lib/engineering/metrics";
+import { storeSchema } from "@/lib/engineering/storage";
 import { example } from "@/lib/engineering/sample";
 import { download, Modal, type Context } from "./shared";
 import { Overview, Deployments, Services, Forecast } from "./Delivery";
+import { Client } from "./Client";
+import { Work } from "./Work";
+import { History } from "./History";
+import { Intelligence } from "./Intelligence";
+import { Studio } from "./Studio";
 import { Website } from "./Website";
 import { Entry } from "./Entry";
 import { Playbooks, Reports, report } from "./Reviews";
@@ -54,11 +61,16 @@ const groups = [
     name: "Workspace",
     items: [
       ["/", views.overview, LayoutDashboard],
+      ["/engineering/work", views.work, Check],
+      ["/engineering/history", views.history, HardDrive],
+      ["/engineering/studio", views.studio, PanelsTopLeft],
       ["/engineering/analyzer", views.analyzer, ScanLine],
       ["/engineering/deployments", views.deployments, Rocket],
       ["/engineering/services", views.services, Server],
+      ["/engineering/intelligence", views.intelligence, Layers],
       ["/engineering/forecast", views.forecast, ChartNoAxesCombined],
       ["/engineering/reports", views.reports, FileText],
+      ["/engineering/client", views.client, Download],
     ],
   },
   {
@@ -83,7 +95,7 @@ const groups = [
 ] as const;
 const storageKey = "dal.engineering.v1";
 type Store = { projects: Project[]; id: string; days: number; end: string };
-type Props = { view: View; catalog: { slug: string; name: string }[] };
+type Props = { view: View; catalog: SearchEntry[] };
 function initial(): Store {
   return { projects: [example()], id: "example", days: 30, end: "" };
 }
@@ -99,6 +111,11 @@ type Dialog =
   | null;
 const pages = {
   overview: Overview,
+  client: Client,
+  work: Work,
+  history: History,
+  intelligence: Intelligence,
+  studio: Studio,
   deployments: Deployments,
   services: Services,
   forecast: Forecast,
@@ -111,6 +128,7 @@ const pages = {
 export function Workbench({ view, catalog }: Props) {
   const [store, set] = useState(initial);
   const latest = useRef(store);
+  const persisted = useRef<string | null | undefined>(undefined);
   const [ready, mount] = useState(false);
   const [warning, warn] = useState("");
   const [dialog, open] = useState<Dialog>(null);
@@ -122,15 +140,17 @@ export function Workbench({ view, catalog }: Props) {
     try {
       const raw = localStorage.getItem(storageKey);
       if (raw) {
-        const parsed: Store = JSON.parse(raw);
+        const parsed: Store = storeSchema.parse(JSON.parse(raw));
         if (!parsed.projects.some((p) => p.id === parsed.id)) throw Error();
         latest.current = parsed;
         set(parsed);
       }
+      persisted.current = raw;
       collapse(localStorage.getItem("dal.compact") === "true");
     } catch {
       warn("Could not read browser storage. Export your work before leaving.");
     }
+    if (new URLSearchParams(location.search).has("search")) open("search");
     mount(true);
     function shortcut(e: KeyboardEvent) {
       if (
@@ -151,7 +171,15 @@ export function Workbench({ view, catalog }: Props) {
     latest.current = next;
     set(next);
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
+      if (persisted.current !== localStorage.getItem(storageKey)) {
+        warn(
+          "Browser data changed or needs recovery. Download your work before reloading. The original data has been preserved.",
+        );
+        return;
+      }
+      const raw = JSON.stringify(next);
+      localStorage.setItem(storageKey, raw);
+      persisted.current = raw;
       warn("");
     } catch {
       warn(
@@ -176,6 +204,20 @@ export function Workbench({ view, catalog }: Props) {
     project,
     update,
     a,
+    restore: (incoming, copy) => {
+      const existing = latest.current.projects;
+      const duplicate = copy || existing.some((p) => p.id === incoming.id);
+      const restored = duplicate
+        ? {
+            ...incoming,
+            synthetic: incoming.id === "example" || incoming.synthetic,
+            id: crypto.randomUUID(),
+            revision: 0,
+            name: incoming.name.slice(0, 42) + " (copy)",
+          }
+        : incoming;
+      save({ id: restored.id, end: "", projects: [...existing, restored] });
+    },
     inspect: (e) => {
       edit(e);
       open("log");
@@ -235,18 +277,15 @@ export function Workbench({ view, catalog }: Props) {
       </div>
     </>
   );
-  const results = [
-    ...groups.flatMap((g) =>
-      g.items.map(([href, name]) => ({ href, name, group: g.name })),
-    ),
-    ...catalog.map((c) => ({
-      href: "/knowledge/" + c.slug,
-      name: c.name,
-      group: "Component",
-    })),
-  ]
-    .filter((r) => r.name.toLowerCase().includes(query.toLowerCase()))
-    .slice(0, 14);
+  const results = findEntries(
+    [
+      ...groups.flatMap((g) =>
+        g.items.map(([href, name]) => ({ href, name, group: g.name })),
+      ),
+      ...catalog,
+    ],
+    query,
+  );
   return (
     <div className={"eng" + (collapsed ? " en-small" : "")}>
       <a href="#main" className="skip-link">
@@ -306,7 +345,7 @@ export function Workbench({ view, catalog }: Props) {
               <strong>{project.name}</strong>
               <ChevronDown />
             </button>
-            {project.id === "example" && (
+            {(project.id === "example" || project.synthetic) && (
               <span className="en-sample">Sample</span>
             )}
           </div>
@@ -346,7 +385,19 @@ export function Workbench({ view, catalog }: Props) {
           </div>
         </header>
         <main id="main" className="en-content" tabIndex={-1}>
-          {warning && <p role="alert">{warning}</p>}
+          {warning && (
+            <div role="alert">
+              {warning}{" "}
+              <button
+                className="en-link"
+                onClick={() =>
+                  download("local-backup.json", JSON.stringify(store))
+                }
+              >
+                Download local backup
+              </button>
+            </div>
+          )}
           <div className="en-row en-head">
             <h1>
               {view === "overview" ? "Engineering overview" : views[view]}
@@ -384,6 +435,29 @@ export function Workbench({ view, catalog }: Props) {
             )}
           </div>
           {view === "overview" && (
+            <section className="en-quick" aria-label="Project shortcuts">
+              <Link href="/engineering/studio">
+                <PanelsTopLeft />
+                Build a client project
+              </Link>
+              <Link href="/engineering/playbooks">
+                <BookOpen />
+                Review a decision
+              </Link>
+              <Link href="/knowledge">
+                <Blocks />
+                Explore {
+                  catalog.filter((c) => c.group === "Component").length
+                }{" "}
+                components
+              </Link>
+              <button onClick={ctx.upload}>
+                <Upload />
+                Import CSV
+              </button>
+            </section>
+          )}
+          {view === "overview" && (
             <Website key={"inline-" + project.id} ctx={ctx} compact />
           )}
           {!Page ? (
@@ -396,12 +470,12 @@ export function Workbench({ view, catalog }: Props) {
         </main>
       </div>
       {dialog === "nav" && (
-        <Modal title="Digital Library" close={close}>
+        <Modal title="Digital Asset Library" close={close}>
           <nav aria-label="Navigation">{nav}</nav>
         </Modal>
       )}
       {dialog === "help" && (
-        <Modal title="Using Digital Library" close={close}>
+        <Modal title="Using Digital Asset Library" close={close}>
           <p>
             Paste a public link for a single-page HTML review. The Website
             Analyzer keeps your five latest reviews per project.

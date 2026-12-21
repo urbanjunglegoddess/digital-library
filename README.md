@@ -1,6 +1,25 @@
 # Digital Library · Engineering workspace
 
-Open `/` to review a website, track production changes and prepare an engineering report. The workspace works without credentials. **Orbit Platform** contains synthetic releases ending June 30, 2026. Use the project selector to start a blank project. Projects, deployment records, recent site reports and playbook answers stay in this browser, separate from Supabase library accounts.
+## Build the Northstar demo
+
+Use Node 24. From the repository root, run
+
+```bash
+npm ci
+npm run build:demo
+```
+
+Open **`dist/northstar-demo.zip`** and read **START-HERE.md**. The ZIP contains a runnable Next.js intake site, an importable project, screenshots, a proposal, a handoff guide and a case study. The command uses synthetic data and works without Supabase keys, a browser or a Digital Library account.
+
+To try the workspace, run `npm run dev` and choose **Open Northstar demo** under [Project history](http://localhost:3000/engineering/history). Sign in for downloads of complete sites through the web app. To test the working form, extract `client-intake.zip` outside this repository and run `bash setup.sh`, then `npm start -- --port 3100`. Open <http://localhost:3100>.
+
+GitHub Actions builds and checks this package on pushes and pull requests. Open a successful **Verify Digital Library** run and download **northstar-demo** under **Artifacts**. Extract the GitHub wrapper to get the same demo ZIP. See [the demo guide](demos/northstar/START-HERE.md) for the test commands.
+
+## Explore the workspace
+
+Open `/` to review a website, track production changes and prepare an engineering report. The workspace works without credentials. **Orbit Platform** contains synthetic releases ending June 30, 2026. Use the project selector to start a blank project. Projects stay on this device until you explicitly save a private revision. Sign in for private history and complete project exports. Public component previews and code downloads remain available.
+
+**[Walk through a client project](docs/engineering/delivery.md)** from URL review through requirements, a working intake site, verification and handoff. See the guide for feature limits and deployment prerequisites.
 
 - **[Website Analyzer](/app/api/analyze/route.ts)** at `/engineering/analyzer` checks a public page and links detected elements to component specs. Paste a link on the overview or in the analyzer, filter findings, and download Markdown. The latest five reports per project are kept locally. Avoid private or signed URLs.
 - **Deployments and Services** support manual entry, CSV import, service filters and CSV export. Choose a window or set its end date. Select a card for the formula, or a deployment for details and edits.
@@ -28,16 +47,7 @@ For public deployments, enforce traffic limits and egress restrictions at the ho
 
 ## Component library
 
-The Urban Jungle Goddess component library is a full-stack, searchable catalog of
-reusable, accessibility-audited UI components and code assets across **30 visual
-styles** (the locked base 11 plus 19 extended skins) and **12 language/framework
-targets**, plus templates, file storage and web-search integration.
-
-This repo is both the published UJG **component-library package** (design-token
-layer + components in `styles/` and `components/`) and the **Next.js app** that
-consumes it.
-
-See [`CLAUDE.md`](./CLAUDE.md) for the locked build context, schema and roadmap.
+The catalog contains 102 component documents across 30 registered styles. There are 54 live definitions and 48 reference-only entries. Build Hub exports HTML, JSX and TSX. Use Project Studio for the standalone Next.js intake application. Run `npm run inventory` for current coverage.
 
 ## Stack
 
@@ -70,6 +80,8 @@ npm run db:seed                # load content/docs into Postgres
 
 | Command               | What it does                                        |
 | --------------------- | --------------------------------------------------- |
+| `npm run build:demo` | Build the Northstar ZIP from repository files |
+| `npm run verify:demo` | Rebuild, extract and test the packaged site with Chromium |
 | `npm run dev`         | Start the dev server                                 |
 | `npm run build`       | Production build                                     |
 | `npm run start`       | Serve the production build                           |
@@ -152,6 +164,7 @@ component.
 | `0001_init.sql`               | Schema v1: all tables, enums, RLS policies, the 11 seed visual styles.                    |
 | `0002_search.sql`             | `component_styles`, the 19 extended skins, `components.meta`, `search_components()`.      |
 | `0003_assets_templates.sql`   | Asset ownership, the private `assets` Storage bucket, template timestamps, `preferences`. |
+| `0004_project_revisions.sql` | Account-owned engineering project revisions and isolation policies. |
 
 `npm run db:push` applies anything not yet applied, one transaction per file,
 recording each in `public.schema_migrations`. It talks to Postgres directly over
@@ -172,12 +185,17 @@ supabase db push
 
 | Route                     | Method            | Purpose                                            |
 | ------------------------- | ----------------- | -------------------------------------------------- |
+| `/api/analyze` | POST | Review public HTML |
+| `/api/brief/suggest` | POST | Suggest components for a brief |
+| `/api/projects` | GET/POST/DELETE | Owner-only project revisions |
+| `/api/projects/demo` | GET | Member download of the fixed Northstar demo |
+| `/api/projects/export` | POST | Member Next.js project download |
 | `/api/health`             | GET               | Connection + seed state                             |
 | `/api/search`             | GET               | Ranked full-text search with filters                |
 | `/api/components`         | GET               | Catalog index with the same filters, ordered by name |
 | `/api/collections`        | GET/POST          | A user's saved sets; toggle membership               |
 | `/api/templates`          | GET/POST/DELETE   | Saved compositions                                   |
-| `/api/templates/export`   | POST              | Composition → project ZIP                            |
+| `/api/templates/export`   | POST              | Public component source ZIP                            |
 | `/api/assets`             | GET/POST/DELETE   | Storage uploads, served via signed URLs              |
 | `/api/preferences`        | GET/PUT           | Per-account UI defaults                              |
 | `/api/websearch`          | GET               | Web-search proxy                                     |
@@ -228,6 +246,4 @@ middleware.ts                         # session refresh + route protection
 
 ## Roadmap status
 
-All five phases are implemented. See **Build status** in [`CLAUDE.md`](./CLAUDE.md)
-for the detail, the three gotchas worth knowing, and what still has to be done by
-hand in the Vercel dashboard.
+See [the delivery roadmap](https://github.com/urbanjunglegoddess/digital-library/issues/23) for milestone pull requests and outstanding acceptance work.

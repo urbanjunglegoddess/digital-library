@@ -76,8 +76,7 @@ export async function GET(request: NextRequest) {
   }
 
   return NextResponse.json(body, {
-    // Search results are public and change only when the catalog is reseeded,
-    // so let the CDN serve bursts while revalidating in the background.
-    headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=600" },
+    // Search visibility depends on the viewer.
+    headers: { "Cache-Control": "private, no-store" },
   });
 }

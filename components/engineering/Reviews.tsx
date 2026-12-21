@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ArrowLeft, Download } from "lucide-react";
 import { playbooks } from "@/lib/engineering/playbooks";
 import {
@@ -12,6 +12,10 @@ import { CopyButton, download, type Context } from "./shared";
 
 export function Playbooks({ project, update }: Context) {
   const [selected, set] = useState(-1);
+  useEffect(() => {
+    const title = new URLSearchParams(location.search).get("book");
+    if (title) set(playbooks.findIndex((b) => b.title === title));
+  }, []);
   const book = playbooks[selected];
   if (!book)
     return (
@@ -114,7 +118,10 @@ export function report({ a, project }: Context) {
     if (entries?.some((v) => v.trim())) {
       lines.push("## " + book.title);
       entries.forEach((v, i) => {
-        if (v.trim()) lines.push("### " + book.fields[i][0] + "\n" + v);
+        if (v.trim())
+          lines.push(
+            "### " + (book.fields[i]?.[0] ?? "Extra notes") + "\n" + v,
+          );
       });
     }
   }

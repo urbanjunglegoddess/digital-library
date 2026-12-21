@@ -128,7 +128,10 @@ All five roadmap phases are implemented against the live project
 - `/knowledge` — **Knowledge Hub**, the component catalog. `/reference` system docs, `/dictionary` terms.
 - `/portal`, `/dashboard` — gated, per-user. Labels match between `components/site/AppShell.tsx`
   and `components/engineering/Workbench.tsx`; never label anything just "Library".
+- The library rail also links straight to `/engineering/analyzer` (Website Analyzer).
 - Every indexable page sets its own `alternates.canonical` — the root layout deliberately has none.
+- `browser-tests/navigation.spec.ts` (`npm run smoke`) holds roadmap #30's acceptance checks: project kept
+  across analysis → component → playground → Back, reload, direct entry, collapsed rail, mobile tabs.
 
 ### Migrations
 | File | What it adds |

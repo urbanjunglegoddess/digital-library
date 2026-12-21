@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import type { Metadata } from "next";
 import { getAllComponents } from "@/lib/content";
 import { hasRenderer } from "@/lib/composer";
@@ -33,8 +34,11 @@ export default async function WorkspacePage({
     renderable: hasRenderer(comp.slug),
     // Prefer the curated frontmatter snippets; fall back to code documented in
     // the Markdown body so every component shows real doc code where it exists.
-    snippets: comp.snippets?.length ? comp.snippets : extractBodySnippets(comp.body),
+    snippets: comp.snippets?.length
+      ? comp.snippets
+      : extractBodySnippets(comp.body),
   }));
 
-  return <Playground tray={tray} initialSlug={c} />;
+  const css = await readFile("styles/tokens.css", "utf8");
+  return <Playground css={css} tray={tray} initialSlug={c} />;
 }

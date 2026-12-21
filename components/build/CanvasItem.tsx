@@ -1,5 +1,7 @@
 "use client";
 
+import { hasRenderer } from "@/lib/composer";
+import { elementSource } from "./generate";
 import { Button } from "@/components/button/Button";
 import type { StackItem } from "./types";
 
@@ -110,6 +112,18 @@ export function CanvasItem({ item }: { item: StackItem }) {
       );
 
     default:
+      if (hasRenderer(item.slug))
+        return (
+          <iframe
+            title={item.name}
+            sandbox=""
+            style={{ width: "100%", border: 0, height: 140 }}
+            srcDoc={
+              '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; form-action &apos;none&apos;"><body style="font-family:system-ui">' +
+              elementSource(item, false)
+            }
+          />
+        );
       return (
         <div className="cv-pending">
           <span className="cv-pending__name">{item.name}</span>
