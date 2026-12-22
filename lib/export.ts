@@ -13,7 +13,8 @@
 import { z } from "zod";
 import { hasRenderer, specFor } from "./composer";
 import { ALL_STYLES } from "./styles";
-import { ALL_TARGETS, TARGETS_BY_KEY } from "./targets";
+import { TARGETS_BY_KEY } from "./targets";
+import { GENERATING_NAMES } from "./capabilities";
 import type { StackItem } from "@/components/build/types";
 import { escapeText, generate, identifier } from "@/components/build/generate";
 
@@ -27,10 +28,7 @@ export class ExportError extends Error {
   }
 }
 
-const generating = ALL_TARGETS.filter((t) => t.emit);
-const labels = generating.map((t) => t.label);
-const generatingNames =
-  labels.length > 1 ? labels.slice(0, -1).join(", ") + " or " + labels.at(-1) : labels.join("");
+const generatingNames = GENERATING_NAMES;
 
 const envelope = z.object({
   title: z.unknown().optional(),

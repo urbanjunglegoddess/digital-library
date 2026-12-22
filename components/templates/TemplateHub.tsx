@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ALL_STYLES, STYLE_NAMES } from "@/lib/styles";
-import { specFor } from "@/lib/composer";
+import { hasRenderer, specFor } from "@/lib/composer";
+import { exportReadiness } from "@/lib/capabilities";
 import { ALL_TARGETS, DEFAULT_TARGET } from "@/lib/targets";
 import { CanvasItem } from "@/components/build/CanvasItem";
 import type { StackItem, TrayItem } from "@/components/build/types";
@@ -217,6 +218,17 @@ export function TemplateHub({ tray }: { tray: TrayItem[] }) {
 
   const nameFor = (slug: string) => tray.find((t) => t.slug === slug)?.name ?? slug;
 
+  // Same rule as Build Hub and the export route: never offer a refused download.
+  const readiness = useMemo(
+    () =>
+      exportReadiness(
+        (selected?.components ?? []).map((slug) => ({ slug, name: nameFor(slug) })),
+        target,
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selected, target, tray],
+  );
+
   const previewItems = useMemo(
     () => (selected ? selected.components.map((s) => toStackItem(s, tray)) : []),
     [selected, tray],
@@ -335,7 +347,8 @@ export function TemplateHub({ tray }: { tray: TrayItem[] }) {
                 type="button"
                 className="th-mini"
                 onClick={exportZip}
-                disabled={busy !== null || selected.components.length === 0}
+                disabled={busy !== null || !readiness.ready}
+                aria-describedby="th-export-note"
               >
                 {busy === "exporting" ? "Building…" : "Export ZIP"}
               </button>
@@ -357,6 +370,9 @@ export function TemplateHub({ tray }: { tray: TrayItem[] }) {
             </div>
           </header>
 
+          <p id="th-export-note" className="th-export-note">
+            {readiness.reason}
+          </p>
           <div aria-live="polite" className="th-status">
             {status && (
               <p className={`th-status__msg th-status__msg--${status.kind}`}>
@@ -387,7 +403,10 @@ export function TemplateHub({ tray }: { tray: TrayItem[] }) {
                 {selected.components.map((slug, i) => (
                   <li key={`${slug}-${i}`} className="th-part">
                     <span className="th-part__grip" aria-hidden="true">⠿</span>
-                    <span className="th-part__name">{nameFor(slug)}</span>
+                    <span className="th-part__name">
+                      {nameFor(slug)}
+                      {!hasRenderer(slug) && <em className="th-part__flag"> · reference only</em>}
+                    </span>
                     <div className="th-part__actions">
                       <button
                         type="button"
@@ -433,6 +452,7 @@ export function TemplateHub({ tray }: { tray: TrayItem[] }) {
                   {tray.map((t) => (
                     <option key={t.slug} value={t.slug}>
                       {t.name}
+                      {hasRenderer(t.slug) ? "" : " · reference only"}
                     </option>
                   ))}
                 </select>

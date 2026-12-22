@@ -7,7 +7,8 @@ import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
 import { archiveEntries, composition, ExportError } from "../lib/export.ts";
-import { fileList } from "../components/build/generate.ts";
+import { fileList, generate } from "../components/build/generate.ts";
+import { exportReadiness } from "../lib/capabilities.ts";
 import { COMPOSER_SPECS } from "../lib/composer.ts";
 
 const live = Object.keys(COMPOSER_SPECS);
@@ -118,6 +119,38 @@ for (const target of ["html", "react", "react-ts"]) {
     }
   });
 }
+
+test("one capability rule drives every export control", () => {
+  const ok = [{ slug: "button", name: "Button" }];
+  assert.deepEqual(exportReadiness(ok, "react-ts"), {
+    ready: true,
+    reason: "Downloads 1 component as React + TypeScript.",
+    blocked: [],
+  });
+  assert.match(exportReadiness([], "html").reason, /Add a component/);
+  assert.match(exportReadiness(ok, "vue").reason, /Vue 3 \(SFC\) is not generated yet\. Choose HTML \+ CSS, React \(JSX\) or React \+ TypeScript/);
+  const mixed = exportReadiness([...ok, { slug: "audio", name: "Audio" }, { slug: "audio", name: "Audio" }], "html");
+  assert.equal(mixed.ready, false);
+  assert.deepEqual(mixed.blocked, ["Audio"]);
+  assert.match(mixed.reason, /Remove reference-only component to export: Audio\./);
+  // Whatever the rule refuses, the advertised file list is empty and the server refuses too.
+  for (const [items, target] of [[ok, "vue"], [[{ slug: "audio" }], "html"]]) {
+    assert.deepEqual(fileList(items, target, "X"), []);
+    assert.throws(() => composition({ target, stack: items }, published), ExportError);
+  }
+});
+
+test("the preview shows exactly the code the archive ships", () => {
+  for (const target of ["html", "react", "react-ts"]) {
+    const config = composition({ title: "Preview", target, stack }, published);
+    // The editor's stack carries random uids; the preview must still match the archive.
+    const editor = config.stack.map((item) => ({ ...item, uid: Math.random().toString(36) }));
+    const preview = generate(editor, target, config.skin, config.title);
+    const [main] = archiveEntries(config, assets);
+    if (target === "html") assert.ok(main.content.includes(preview));
+    else assert.equal(main.content, preview);
+  }
+});
 
 /** The issues composition() reports for an input, or [] when it passes. */
 const issues = (input) => {

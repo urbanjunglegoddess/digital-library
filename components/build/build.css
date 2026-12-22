@@ -884,3 +884,33 @@
 /* Layered position controls in the inspector. */
 .bh-xy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .bh-xy .bh-input { min-height: 40px; padding: 8px 9px; }
+
+/* Export capability (#26): the reason is visible, not hidden in a tooltip. */
+.bh-export-note {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.4;
+  color: var(--dl-ink-soft);
+  max-width: 28ch;
+}
+.bh-export-note:empty {
+  display: none;
+}
+.bh-code__note {
+  margin: 0;
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  background: #fff6db;
+  color: #5c4400;
+  border-bottom: 1px solid #ead59b;
+}
+.bh-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

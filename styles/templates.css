@@ -260,3 +260,15 @@
 .th-status__msg--hint a {
   color: var(--dl-primary);
 }
+
+/* Export capability (#26) */
+.th-export-note {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  color: var(--dl-ink-soft, #555);
+}
+.th-part__flag {
+  font-style: normal;
+  font-size: 0.75em;
+  opacity: 0.75;
+}
