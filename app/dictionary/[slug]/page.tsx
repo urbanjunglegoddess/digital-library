@@ -16,7 +16,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const term = getTerm(slug);
   if (!term) return { title: "Not found" };
-  return { title: term.term, description: term.summary };
+  return {
+    title: term.term,
+    description: term.summary,
+    alternates: { canonical: `/dictionary/${term.slug}` },
+  };
 }
 
 export default async function TermPage({

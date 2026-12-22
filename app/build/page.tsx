@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Build Hub",
   description:
     "Compose library components into real output, and audit any markup for accessibility — pick a skin and a language target, arrange the stack, copy the code, and run the checks.",
+  alternates: { canonical: "/build" },
 };
 
 /**

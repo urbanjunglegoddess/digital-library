@@ -1,5 +1,13 @@
+import type { Metadata } from "next";
 import "@/styles/auth.css";
 import { Recovery } from "./Recovery";
+
+export const metadata: Metadata = {
+  title: "Recover your account",
+  description: "Request a sign-in link or set a new password.",
+  robots: { index: false, follow: false },
+};
+
 export default async function Page({
   searchParams,
 }: {

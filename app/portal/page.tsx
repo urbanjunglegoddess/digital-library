@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import "@/styles/portal.css";
 import {
@@ -18,6 +19,13 @@ import { listTemplates } from "@/lib/templates";
  * is read live from Supabase under the caller's session (RLS-scoped). The
  * library-wide panels (domain spread, audited coverage) read from the catalog.
  */
+
+export const metadata: Metadata = {
+  title: "Portal",
+  description:
+    "Your working surface: your collections, saved templates and recent work, alongside library-wide coverage.",
+  alternates: { canonical: "/portal" },
+};
 
 // Reads the session → never prerender.
 export const dynamic = "force-dynamic";

@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Settings",
   description:
     "Workspace preferences: the default visual style and language target the Playground and composer open with, plus your profile and data.",
+  robots: { index: false, follow: false },
 };
 
 export const dynamic = "force-dynamic";

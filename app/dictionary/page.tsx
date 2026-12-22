@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Dictionary",
   description:
     "A dictionary of terms — each defined to a fixed bar: common and rare operation instances, research findings, and proven occurrences, every claim sourced.",
+  alternates: { canonical: "/dictionary" },
 };
 
 /**

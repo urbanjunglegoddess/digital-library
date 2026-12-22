@@ -1,0 +1,88 @@
+---
+term: Interaction to Next Paint (INP)
+slug: interaction-to-next-paint
+domain: Web Performance
+status: researched
+summary: "A Core Web Vital measuring how quickly a page visibly responds to taps, clicks and key presses across a whole visit."
+aliases: [INP, responsiveness]
+tags: [performance, core-web-vitals, interactivity, metrics]
+sources:
+  - title: "web.dev — Interaction to Next Paint (INP)"
+    url: https://web.dev/articles/inp
+    kind: reference
+  - title: "W3C — Event Timing API"
+    url: https://w3c.github.io/event-timing/
+    kind: primary
+  - title: "MDN — PerformanceEventTiming"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/PerformanceEventTiming
+    kind: reference
+  - title: "web.dev — Interaction to Next Paint becomes a Core Web Vital on March 12"
+    url: https://web.dev/blog/inp-cwv-march-12
+    kind: primary
+related: [largest-contentful-paint, cumulative-layout-shift, first-contentful-paint]
+---
+
+This entry is authored to the Dictionary / Term Asset Template — the same bar
+every term clears.
+
+## 1 · Definition
+**Interaction to Next Paint (INP)** is the latency from a user's tap, click or
+key press until the browser paints the next frame showing a response. The time
+is measured for every qualifying interaction during the visit, and the page's
+INP is roughly its **worst** one: for busy pages, one outlier per 50
+interactions is ignored. It is one of Google's **Core Web Vitals**.
+
+Each interaction's latency has three parts: **input delay** (waiting for the
+main thread), **processing time** (running the event handlers) and
+**presentation delay** (layout, paint and getting the frame on screen).
+Scrolling and hovering are not counted.
+
+## 2 · Etymology & origin
+Developed by the Chrome team as a successor to **First Input Delay (FID)**.
+FID measured only the input delay of the *first* interaction, so it missed slow
+handlers and everything after page load. INP is built on the W3C **Event
+Timing API** and replaced FID as a Core Web Vital on **12 March 2024**.
+
+## 3 · Operation instances — Common
+- **Heavy click handler.** A button whose handler synchronously filters or re-renders a large list before the UI updates.
+- **Main thread busy at tap time.** Hydration, a long script or an analytics task is running when the user taps, so the input waits.
+- **Typing lag.** Each keystroke in a search box triggers expensive synchronous work.
+
+## 4 · Operation instances — Rare
+- **Presentation-bound latency.** The handler is fast but the resulting style recalculation or layout over a huge DOM delays the paint.
+- **Late-visit regressions.** INP covers the whole visit, so a slow interaction ten minutes into a single-page app still counts.
+- **Third-party listeners.** A consent manager or tag manager handler attached to every click adds delay the site's own code never shows.
+
+## 5 · Research findings
+web.dev documents the thresholds: an INP of **200 ms or less** is "good",
+200–500 ms "needs improvement", and above 500 ms "poor", assessed at the
+**75th percentile** of page loads. The usual remedies follow from the three
+phases: yield to the main thread to cut input delay, do less work in handlers,
+and keep the DOM and its styles cheap to update to cut presentation delay.
+
+## 6 · Proven occurrences
+- **Promoted to Core Web Vital (March 2024).** Announced on web.dev, replacing FID.
+- **Specified as a browser API.** `event` entries with `interactionId`, `processingStart`, `processingEnd` and `duration` are observable through `PerformanceObserver` in Chromium browsers, per the Event Timing API.
+
+## 7 · Distinctions & commonly confused with
+- **First Input Delay (FID)** covered the first interaction's input delay only. INP covers every interaction and all three phases.
+- **Total Blocking Time (TBT)** is a lab proxy for main-thread blockage during load. It correlates with INP but does not measure real interactions.
+- **Largest Contentful Paint (LCP)** is about loading. INP is about responding after the page is usable.
+
+## 8 · Usage & register
+Used by front-end and performance engineers and in SEO reporting. Give the
+percentile and form factor, and when debugging, which phase dominates.
+
+> "p75 INP on mobile is 380 ms, nearly all presentation delay: the filter
+> re-renders all 4,000 rows."
+
+## 9 · Related terms
+[Largest Contentful Paint](/dictionary/largest-contentful-paint) ·
+[Cumulative Layout Shift](/dictionary/cumulative-layout-shift) ·
+[First Contentful Paint](/dictionary/first-contentful-paint)
+
+## 10 · Sources & evidence
+- web.dev — *Interaction to Next Paint (INP)* (definition, phases, thresholds).
+- W3C — *Event Timing API* (the primary specification).
+- MDN — *PerformanceEventTiming* (the Performance API interface).
+- web.dev — *INP becomes a Core Web Vital on March 12* (the promotion announcement).

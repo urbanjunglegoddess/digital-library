@@ -16,7 +16,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const doc = getReference(slug);
   if (!doc) return { title: "Not found" };
-  return { title: doc.title, description: doc.summary };
+  return {
+    title: doc.title,
+    description: doc.summary,
+    alternates: { canonical: `/reference/${doc.slug}` },
+  };
 }
 
 export default async function ReferenceDocPage({

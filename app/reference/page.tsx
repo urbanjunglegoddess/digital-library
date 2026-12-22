@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Reference",
   description:
     "Library-wide reference: design and layout style languages, the atomic design map, screen taxonomies, and feature references by app type.",
+  alternates: { canonical: "/reference" },
 };
 
 /**

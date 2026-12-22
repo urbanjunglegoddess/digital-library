@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Workspace",
   description:
     "Your playground: pick a component, flip its props, switch across every skin, and read the generated code.",
+  alternates: { canonical: "/workspace" },
 };
 
 /**

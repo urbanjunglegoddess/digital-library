@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import "@/styles/home.css";
 import {
@@ -5,9 +6,19 @@ import {
   getAllComponents,
   getCategories,
 } from "@/lib/content";
+import { ALL_TARGETS } from "@/lib/targets";
+
+export const metadata: Metadata = {
+  title: "Library overview",
+  description:
+    "The component library at a glance: what it holds, the three ways in, what it builds and what you get back.",
+  // Without its own canonical this page inherits the root layout's "/", which
+  // tells search engines /library is a duplicate of the Engineering home.
+  alternates: { canonical: "/library" },
+};
 
 /**
- * Home / landing — the "spec sheet" front door.
+ * Library overview — the "spec sheet" front door to the component library.
  * Light ground, numbered sections, real counts read from content/docs.
  * The composer lives behind the primary CTA; the portal is at /portal.
  */
@@ -54,10 +65,11 @@ const ENTRIES = [
   },
 ];
 
-const TARGET_COUNT = 12;
-const CATEGORY_TOTAL = 10;
+// Derived, never hard-coded: the inventory (npm run inventory) flags any page
+// constant that advertises more targets or categories than actually exist.
+const GENERATING = ALL_TARGETS.filter((t) => t.emit);
 
-export default function Home() {
+export default function LibraryOverview() {
   const components = getAllComponents();
   const categories = getCategories();
 
@@ -80,10 +92,12 @@ export default function Home() {
             that builds it.
           </p>
           <p className="lp-body">
-            Every component in here is documented to a seventeen-section bar,
-            audited for accessibility, and written in {TARGET_COUNT} language
-            targets across {ALL_STYLES.length} visual skins. Choosing is the
-            work. The code is already done.
+            Every component in here is documented to a seventeen-section bar
+            and climbs a status ladder that ends in an accessibility audit. The
+            composer generates {GENERATING.map((t) => t.label).join(", ")} today,
+            across {ALL_STYLES.length} visual skins; {ALL_TARGETS.length - GENERATING.length}{" "}
+            more targets are specified and not generated yet. Choosing is the
+            work.
           </p>
           <div className="lp-cta">
             <Link href="/build" className="btn btn--primary btn--lg lp-btn">
@@ -107,14 +121,14 @@ export default function Home() {
               <dd>{ALL_STYLES.length}</dd>
             </div>
             <div>
-              <dt>Language targets</dt>
-              <dd>{TARGET_COUNT}</dd>
+              <dt>Targets generating</dt>
+              <dd>
+                {GENERATING.length} / {ALL_TARGETS.length}
+              </dd>
             </div>
             <div>
-              <dt>Categories seeded</dt>
-              <dd>
-                {categories.length} / {CATEGORY_TOTAL}
-              </dd>
+              <dt>Categories</dt>
+              <dd>{categories.length}</dd>
             </div>
             <div>
               <dt>Status ladder</dt>
@@ -123,7 +137,7 @@ export default function Home() {
           </dl>
           <div className="lp-meter">
             <div className="lp-meter__head">
-              <span>Written and audited</span>
+              <span>Audited or reusable</span>
               <span>{auditedPct}%</span>
             </div>
             <div className="lp-meter__track">
@@ -169,8 +183,10 @@ export default function Home() {
         <ul className="lp-outputs">
           <li className="lp-chip lp-chip--solid">Runnable scaffold · .zip</li>
           <li className="lp-chip">Spec document · .md</li>
-          <li className="lp-chip">Assembled code · {TARGET_COUNT} targets</li>
-          <li className="lp-chip lp-chip--outline">Pushed repo · git</li>
+          <li className="lp-chip">
+            Assembled code · {GENERATING.length} targets
+          </li>
+          <li className="lp-chip lp-chip--outline">Pushed repo · not yet</li>
         </ul>
         <p className="lp-pull lp-pull--closing">
           Most libraries hand you a picture of the thing. This one hands you the

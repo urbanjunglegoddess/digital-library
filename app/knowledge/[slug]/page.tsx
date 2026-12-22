@@ -28,6 +28,7 @@ export async function generateMetadata({
   return {
     title: doc.name,
     description: doc.summary,
+    alternates: { canonical: `/knowledge/${doc.slug}` },
   };
 }
 

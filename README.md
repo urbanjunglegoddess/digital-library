@@ -47,7 +47,7 @@ For public deployments, enforce traffic limits and egress restrictions at the ho
 
 ## Component library
 
-The catalog contains 102 component documents across 30 registered styles. There are 54 live definitions and 48 reference-only entries. Build Hub exports HTML, JSX and TSX. Use Project Studio for the standalone Next.js intake application. Run `npm run inventory` for current coverage.
+The catalog contains 102 component documents across 30 registered styles. There are 54 live definitions and 48 reference-only entries. Build Hub exports HTML, JSX and TSX. Use Project Studio for the standalone Next.js intake application. Run `npm run inventory` for current coverage; the committed report is `docs/engineering/inventory.md`.
 
 ## Stack
 
@@ -99,7 +99,7 @@ npm run db:seed                # load content/docs into Postgres
 ```
 content/docs/*.mdx  ──(npm run db:seed)──>  Postgres  ──>  /search, /api/*
         │                                                        
-        └──(build time)──>  118 prerendered pages
+        └──(build time)──>  152 generated pages
 ```
 
 `content/docs/*.mdx` is the **authoring source of truth** — YAML frontmatter plus
@@ -123,7 +123,7 @@ and the policies in `supabase/migrations/0001_init.sql` decide what comes back.
 paths and the negative ones: cross-user reads, forged inserts, privilege
 escalation) and fails loudly if a policy stops working.
 
-**Static first.** The 98 component pages and 11 reference pages are prerendered.
+**Static first.** The 102 component pages and the reference pages are prerendered.
 Per-viewer fragments — the account block in the rail, "save to collection", the
 preferred skin — hydrate against small JSON endpoints instead of forcing those
 pages to render per request. Reading the session in `app/layout.tsx` would undo
@@ -236,7 +236,7 @@ lib/
   env.ts  site.ts  auth.ts  collections.ts  zip.ts
   content.ts  reference.ts  styles.ts  targets.ts  snippets.ts  composer.ts
   supabase/{server,client,middleware,queries,types}.ts
-content/docs/*.mdx                    # 98 component specs — authoring source of truth
+content/docs/*.mdx                    # 102 component specs — authoring source of truth
 content/reference/*.mdx               # system reference docs
 styles/                               # tokens.css + per-surface stylesheets
 supabase/migrations/                  # schema

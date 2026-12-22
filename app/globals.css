@@ -256,6 +256,31 @@ body {
   color: oklch(42% 0.16 264);
 }
 
+/* Dictionary term ladder: drafting → defined → researched → verified.
+   Each rung gets its own hue so the ladder reads at a glance; drafting stays
+   neutral and dashed because it is not yet a claim. */
+.status--drafting {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--dl-line-2);
+  color: var(--dl-ink-soft);
+}
+.status--defined {
+  background: oklch(60% 0.12 230 / 0.12);
+  border-color: oklch(60% 0.12 230 / 0.45);
+  color: oklch(42% 0.11 230);
+}
+.status--researched {
+  background: oklch(55% 0.16 300 / 0.12);
+  border-color: oklch(55% 0.16 300 / 0.42);
+  color: oklch(42% 0.15 300);
+}
+.status--verified {
+  background: oklch(58% 0.13 150 / 0.14);
+  border-color: oklch(58% 0.13 150 / 0.45);
+  color: oklch(38% 0.1 150);
+}
+
 /* =============================================================================
    Detail page
    ============================================================================= */

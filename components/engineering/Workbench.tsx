@@ -84,9 +84,11 @@ const groups = [
   {
     name: "Library",
     items: [
-      ["/knowledge", "Components", Blocks],
-      ["/templates", "Templates", PanelsTopLeft],
-      ["/workspace", "Playground", CodeXml],
+      // Same labels as the library rail (components/site/AppShell.tsx), so a
+      // destination is called one thing wherever you reach it from.
+      ["/knowledge", "Knowledge Hub", Blocks],
+      ["/templates", "Template Hub", PanelsTopLeft],
+      ["/workspace", "Workspace", CodeXml],
       ["/build", "Build Hub", Hammer],
     ],
   },
@@ -255,9 +257,13 @@ export function Workbench({ view, catalog }: Props) {
         </div>
       ))}
       <div className="en-bottom">
-        <Link href="/library" title="Library home" aria-label="Library home">
+        <Link
+          href="/library"
+          title="Library overview"
+          aria-label="Library overview"
+        >
           <Layers />
-          <span>Library home</span>
+          <span>Library overview</span>
           <ArrowUpRight />
         </Link>
         <button
@@ -286,7 +292,7 @@ export function Workbench({ view, catalog }: Props) {
         Skip to content
       </a>
       <aside className="en-side">
-        <Link className="en-brand" href="/" aria-label="Digital Library">
+        <Link className="en-brand" href="/" aria-label="Digital Asset Library">
           <svg
             width="34"
             height="34"
@@ -304,7 +310,7 @@ export function Workbench({ view, catalog }: Props) {
             />
             <path d="M2 10.5 18 2l16 8.5L18 19Z" fill="#78f6cf" />
           </svg>
-          <span>Digital Library</span>
+          <span>Digital Asset Library</span>
         </Link>
         <nav aria-label="Engineering">{nav}</nav>
       </aside>
@@ -464,12 +470,12 @@ export function Workbench({ view, catalog }: Props) {
         </main>
       </div>
       {dialog === "nav" && (
-        <Modal title="Digital Library" close={close}>
+        <Modal title="Digital Asset Library" close={close}>
           <nav aria-label="Navigation">{nav}</nav>
         </Modal>
       )}
       {dialog === "help" && (
-        <Modal title="Using Digital Library" close={close}>
+        <Modal title="Using Digital Asset Library" close={close}>
           <p>
             Paste a public link for a single-page HTML review. The Website
             Analyzer keeps your five latest reviews per project.
