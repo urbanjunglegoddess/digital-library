@@ -224,7 +224,7 @@ export function BuildComposer({
     setExportState("Preparing…");
     try {
       const res=await fetch("/api/templates/export",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,skin,target,stack})});
-      if(!res.ok)throw Error((await res.json()).message);
+      if(!res.ok)throw Error(await res.json().then((b)=>b.message as string,()=>"Export failed ("+res.status+"). Retry."));
       const link=document.createElement("a");
       link.href=URL.createObjectURL(await res.blob());
       link.download="components-"+skin+".zip";

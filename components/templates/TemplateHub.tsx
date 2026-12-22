@@ -186,7 +186,15 @@ export function TemplateHub({ tray }: { tray: TrayItem[] }) {
     setBusy(null);
 
     if (!res || !res.ok) {
-      setStatus({ kind: "err", text: res ? (await res.json()).message : "Offline. Please retry." });
+      setStatus({
+        kind: "err",
+        text: res
+          ? await res.json().then(
+              (b) => String(b.message),
+              () => `Export failed (${res.status}). Please retry.`,
+            )
+          : "Offline. Please retry.",
+      });
       return;
     }
 

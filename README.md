@@ -47,7 +47,7 @@ For public deployments, enforce traffic limits and egress restrictions at the ho
 
 ## Component library
 
-The catalog contains 102 component documents across 30 registered styles. There are 54 live definitions and 48 reference-only entries. Build Hub exports HTML, JSX and TSX. Use Project Studio for the standalone Next.js intake application. Run `npm run inventory` for current coverage; the committed report is `docs/engineering/inventory.md`.
+The catalog contains 102 component documents across 30 registered styles. There are 54 live definitions and 48 reference-only entries. Build Hub exports HTML, JSX and TSX: each ZIP holds one self-contained component (native elements only, so React is its sole dependency), both stylesheets and a README. Invalid selections are rejected whole with a 422 that names every item and setting to fix; `tests/exports.test.mjs` type-checks and renders each target in an empty directory. Use Project Studio for the standalone Next.js intake application. Run `npm run inventory` for current coverage; the committed report is `docs/engineering/inventory.md`.
 
 ## Stack
 
