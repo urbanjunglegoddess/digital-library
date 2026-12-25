@@ -43,7 +43,7 @@ test("rejected, malformed and offline reviews leave earlier reviews intact", asy
   await analyze(page);
   await expect(page.getByRole("alert").filter({ hasText: /incomplete, so nothing was saved/ })).toBeVisible();
   await analyze(page);
-  await expect(page.getByRole("alert").filter({ hasText: /earlier reviews are unchanged/ })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: /Earlier reviews are unchanged/ })).toBeVisible();
 
   expect(await stored(page)).toBe(saved);
 });

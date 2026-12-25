@@ -7,11 +7,13 @@ import Intake from "@/starters/intake/app/Intake";
 import initial from "@/starters/intake/app/brief.json";
 import { configSchema, suggest } from "@/lib/studio/brief";
 import { type Context, download } from "./shared";
+import { requestBlob, saveBlob } from "@/lib/feedback";
+import { IDLE, StatusNote, type Status } from "@/components/feedback/StatusNote";
 
 export function Studio({ project, update }: Context) {
   const [active, show] = useState(-1);
   const [busy, set] = useState(false);
-  const [message, notify] = useState("");
+  const [message, notify] = useState<Status>(IDLE);
   const [review, choose] = useState(-1);
   const draft = project.studio ?? {
     purpose: "Collect project goals, budget and launch date for new clients.",
@@ -28,33 +30,24 @@ export function Studio({ project, update }: Context) {
   const valid = configSchema.safeParse(config).success;
   async function build() {
     set(true);
-    notify("");
-    try {
-      const res = await fetch("/api/projects/export", {
+    notify({ state: "busy", text: "Preparing the project…" });
+    const result = await requestBlob(
+      fetch,
+      "/api/projects/export",
+      {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(config),
-      });
-      if (res.status === 401) {
-        notify("Sign in");
-        return;
-      }
-      if (!res.ok) throw Error();
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(await res.blob());
-      a.download = "client-intake.zip";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      notify(
-        "Downloaded the Next.js project. Extract it and run bash setup.sh.",
-      );
-    } catch {
-      notify(
-        "Export unavailable. Your settings are still here. Retry when connected.",
-      );
-    } finally {
-      set(false);
-    }
+      },
+      { action: "export", kept: "Your settings are still here" },
+    );
+    set(false);
+    if (!result.ok) return notify({ state: "error", failure: result.failure });
+    saveBlob(result.blob, "client-intake.zip");
+    notify({
+      state: "done",
+      text: "Downloaded the Next.js project. Extract it and run bash setup.sh.",
+    });
   }
   return (
     <>
@@ -232,15 +225,7 @@ export function Studio({ project, update }: Context) {
               Complete the organization, headline and introduction.
             </p>
           )}
-          <div role="status">
-            {message === "Sign in" ? (
-              <Link className="en-link" href="/login?next=/engineering/studio">
-                Sign in to export the complete site →
-              </Link>
-            ) : (
-              message
-            )}
-          </div>
+          <StatusNote status={message} onRetry={build} />
           <p>
             Includes server validation, private file storage, automated tests
             and a deployment guide. Requires a persistent Node host.

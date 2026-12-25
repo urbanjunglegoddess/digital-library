@@ -9,6 +9,8 @@ import { CanvasItem } from "./CanvasItem";
 import { generate, fileList } from "./generate";
 import { exportReadiness } from "@/lib/capabilities";
 import type { DocSnippet, LayoutKey, StackItem, TrayItem } from "./types";
+import { requestBlob, saveBlob } from "@/lib/feedback";
+import { IDLE, StatusNote, type Status } from "@/components/feedback/StatusNote";
 import "./build.css";
 
 /**
@@ -232,20 +234,23 @@ export function BuildComposer({
     setSelected((cur) => (cur === uid ? null : cur));
   }
 
-  const [exportState, setExportState] = useState("");
-  useEffect(() => setExportState(""), [stack, target, title, skin]);
-  async function exportCode(){
-    setExportState("Preparing…");
-    try {
-      const res=await fetch("/api/templates/export",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,skin,target,stack})});
-      if(!res.ok)throw Error(await res.json().then((b)=>b.message as string,()=>"Export failed ("+res.status+"). Retry."));
-      const link=document.createElement("a");
-      link.href=URL.createObjectURL(await res.blob());
-      link.download="components-"+skin+".zip";
-      link.click();
-      setTimeout(()=>URL.revokeObjectURL(link.href),1000);
-      setExportState("Downloaded");
-    } catch(error){setExportState(error instanceof Error?error.message:"Could not download. Retry.")}
+  const [exportState, setExportState] = useState<Status>(IDLE);
+  useEffect(() => setExportState(IDLE), [stack, target, title, skin]);
+  async function exportCode() {
+    setExportState({ state: "busy", text: "Preparing the ZIP…" });
+    const result = await requestBlob(
+      fetch,
+      "/api/templates/export",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, skin, target, stack }),
+      },
+      { action: "export", kept: "Your build is still here" },
+    );
+    if (!result.ok) return setExportState({ state: "error", failure: result.failure });
+    saveBlob(result.blob, `components-${skin}.zip`);
+    setExportState({ state: "done", text: "Downloaded" });
   }
   async function copy() {
     try {
@@ -580,7 +585,7 @@ export function BuildComposer({
             type="button"
             className="bh-btn bh-btn--primary"
             onClick={exportCode}
-            disabled={exportState === "Preparing…" || !readiness.ready}
+            disabled={exportState.state === "busy" || !readiness.ready}
             aria-describedby="bh-export-note"
           >
             Export ZIP
@@ -588,9 +593,7 @@ export function BuildComposer({
           <span id="bh-export-note" className="bh-export-note">
             {readiness.reason}
           </span>
-          <span role="status" className="bh-export-note">
-            {exportState}
-          </span>
+          <StatusNote status={exportState} onRetry={exportCode} className="bh-export-note" />
         </div>
       </header>
 

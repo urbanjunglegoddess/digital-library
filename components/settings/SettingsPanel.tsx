@@ -83,7 +83,7 @@ export function SettingsPanel({ signedIn = false }: { signedIn?: boolean }) {
       : status === "local"
         ? "Saved in this browser"
         : status === "failed"
-          ? "Saved here, but not to your account"
+          ? "Saved in this browser, not to your account."
           : "";
 
   return (
@@ -97,6 +97,11 @@ export function SettingsPanel({ signedIn = false }: { signedIn?: boolean }) {
           >
             {statusText}
           </span>
+          {status === "failed" && (
+            <button type="button" className="set-retry" onClick={() => void persist(skin, target)}>
+              Retry account save
+            </button>
+          )}
         </div>
 
         <div className="set-grid">

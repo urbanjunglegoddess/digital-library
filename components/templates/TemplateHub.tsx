@@ -8,6 +8,8 @@ import { exportReadiness } from "@/lib/capabilities";
 import { ALL_TARGETS, DEFAULT_TARGET } from "@/lib/targets";
 import { CanvasItem } from "@/components/build/CanvasItem";
 import type { StackItem, TrayItem } from "@/components/build/types";
+import { describeFailure, requestBlob, saveBlob } from "@/lib/feedback";
+import { IDLE, StatusNote, type Status } from "@/components/feedback/StatusNote";
 import "@/styles/templates.css";
 
 /**
@@ -84,7 +86,9 @@ export function TemplateHub({ tray }: { tray: TrayItem[] }) {
   const [target, setTarget] = useState<string>(DEFAULT_TARGET);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [busy, setBusy] = useState<null | "saving" | "exporting">(null);
-  const [status, setStatus] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [status, setStatus] = useState<Status>(IDLE);
+  // The action a Retry button repeats: the last save, export or delete.
+  const [retry, setRetry] = useState<(() => void) | undefined>(undefined);
 
   const selected = templates.find((t) => t.id === selectedId) ?? templates[0];
 
@@ -128,29 +132,40 @@ export function TemplateHub({ tray }: { tray: TrayItem[] }) {
   const saveTemplate = useCallback(async () => {
     if (!selected) return;
     setBusy("saving");
-    setStatus(null);
+    setStatus({ state: "busy", text: "Saving…" });
+    setRetry(() => saveTemplate);
 
-    const res = await fetch("/api/templates", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        id: selected.savedId ?? undefined,
-        name: selected.name,
-        description: selected.description,
-        config: { components: selected.components, skin },
-      }),
-    }).catch(() => null);
-
+    let res: Response | null = null;
+    try {
+      res = await fetch("/api/templates", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: selected.savedId ?? undefined,
+          name: selected.name,
+          description: selected.description,
+          config: { components: selected.components, skin },
+        }),
+      });
+    } catch {
+      res = null;
+    }
     setBusy(null);
 
-    if (res?.status === 401) {
-      setSignedIn(false);
-      setStatus({ kind: "err", text: "Sign in to save templates." });
-      return;
-    }
+    const kept = `“${selected.name}” is still here, unsaved`;
     if (!res || !res.ok) {
-      const detail = res ? ((await res.json().catch(() => null))?.message ?? "") : "";
-      setStatus({ kind: "err", text: detail || "Could not save that template." });
+      if (res?.status === 401) setSignedIn(false);
+      const detail = res ? ((await res.json().catch(() => null))?.message as string | undefined) : undefined;
+      setStatus({
+        state: "error",
+        failure: describeFailure({
+          action: "save",
+          kept,
+          status: res?.status,
+          detail,
+          online: navigator.onLine,
+        }),
+      });
       return;
     }
 
@@ -165,55 +180,35 @@ export function TemplateHub({ tray }: { tray: TrayItem[] }) {
       ),
     );
     setSelectedId(`db:${template.id}`);
-    setStatus({ kind: "ok", text: `Saved “${template.name}”.` });
+    setStatus({ state: "done", text: `Saved “${template.name}”.` });
   }, [selected, skin]);
 
   const exportZip = useCallback(async () => {
     if (!selected || selected.components.length === 0) return;
     setBusy("exporting");
-    setStatus(null);
+    setStatus({ state: "busy", text: "Building the ZIP…" });
+    setRetry(() => exportZip);
 
-    const res = await fetch("/api/templates/export", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: selected.name,
-        target,
-        skin,
-        stack: selected.components.map((slug) => toStackItem(slug, tray)),
-      }),
-    }).catch(() => null);
-
+    const filename = `components-${skin}.zip`;
+    const result = await requestBlob(
+      fetch,
+      "/api/templates/export",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: selected.name,
+          target,
+          skin,
+          stack: selected.components.map((slug) => toStackItem(slug, tray)),
+        }),
+      },
+      { action: "export", kept: "Your template is unchanged" },
+    );
     setBusy(null);
-
-    if (!res || !res.ok) {
-      setStatus({
-        kind: "err",
-        text: res
-          ? await res.json().then(
-              (b) => String(b.message),
-              () => `Export failed (${res.status}). Please retry.`,
-            )
-          : "Offline. Please retry.",
-      });
-      return;
-    }
-
-    // Hand the blob to the browser as a download, then release the object URL.
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    const filename =
-      res.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] ??
-      "composition.zip";
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-
-    setStatus({ kind: "ok", text: `Downloaded ${filename}.` });
+    if (!result.ok) return setStatus({ state: "error", failure: result.failure });
+    saveBlob(result.blob, filename);
+    setStatus({ state: "done", text: `Downloaded ${filename}.` });
   }, [selected, skin, target, tray]);
 
   const nameFor = (slug: string) => tray.find((t) => t.slug === slug)?.name ?? slug;
@@ -273,17 +268,33 @@ export function TemplateHub({ tray }: { tray: TrayItem[] }) {
   async function deleteTemplate(id: string) {
     const template = templates.find((t) => t.id === id);
     // Remove the stored row too, otherwise it would reappear on next load.
+    // If that fails, keep the template on screen: never show a delete that
+    // did not happen (#35).
     if (template?.savedId) {
-      await fetch(`/api/templates?id=${encodeURIComponent(template.savedId)}`, {
+      setRetry(() => () => deleteTemplate(id));
+      const res = await fetch(`/api/templates?id=${encodeURIComponent(template.savedId)}`, {
         method: "DELETE",
       }).catch(() => null);
+      if (!res || !res.ok) {
+        if (res?.status === 401) setSignedIn(false);
+        setStatus({
+          state: "error",
+          failure: describeFailure({
+            action: "delete",
+            kept: `“${template.name}” is still saved`,
+            status: res?.status,
+            online: navigator.onLine,
+          }),
+        });
+        return;
+      }
     }
     setTemplates((ts) => {
       const next = ts.filter((t) => t.id !== id);
       if (id === selectedId && next[0]) setSelectedId(next[0].id);
       return next;
     });
-    setStatus(null);
+    setStatus(template?.savedId ? { state: "done", text: `Deleted “${template.name}”.` } : IDLE);
   }
 
   return (
@@ -373,13 +384,9 @@ export function TemplateHub({ tray }: { tray: TrayItem[] }) {
           <p id="th-export-note" className="th-export-note">
             {readiness.reason}
           </p>
-          <div aria-live="polite" className="th-status">
-            {status && (
-              <p className={`th-status__msg th-status__msg--${status.kind}`}>
-                {status.text}
-              </p>
-            )}
-            {signedIn === false && !status && (
+          <div className="th-status">
+            <StatusNote status={status} onRetry={retry} className="th-status__msg" />
+            {signedIn === false && status.state === "idle" && (
               <p className="th-status__msg th-status__msg--hint">
                 <Link href="/login?next=/templates">Sign in</Link> to save
                 templates to your account. Export works either way.

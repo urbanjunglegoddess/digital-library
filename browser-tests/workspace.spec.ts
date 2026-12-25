@@ -51,9 +51,15 @@ test("anonymous previews work while private endpoints require sign-in", async ({
   await page.goto("/engineering/studio");
   await page.getByLabel("Organization").fill("Studio demo");
   await page.getByRole("button", { name: "Export Next.js project" }).click();
-  await expect(
-    page.getByText(/Sign in to export the complete site/),
-  ).toBeVisible();
+  // Signed out: the export did not happen, the settings stay, and the
+  // recovery is a sign-in link that comes back here (#35).
+  const alert = page.getByRole("alert").filter({ hasText: /signed out/ });
+  await expect(alert).toContainText("Your settings are still here");
+  await expect(alert.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+    "href",
+    "/login?next=%2Fengineering%2Fstudio",
+  );
+  await expect(page.getByLabel("Organization")).toHaveValue("Studio demo");
   await page.getByLabel("Your name").fill("Demo");
   await page.getByLabel("Email address").fill("demo@example.org");
   await page

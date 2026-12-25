@@ -59,6 +59,10 @@ Optional `--sk-card-fg` and `--sk-field-fg` tokens set text colour on cards and 
 
 Intake, search, composition and export are tested with the keyboard alone, at 640 px and 320 px (200% and 400% zoom), with reduced motion, and under axe-core's WCAG 2.2 AA rules across 15 pages (`browser-tests/keyboard.spec.ts`, `browser-tests/a11y.spec.ts`). Results, fixes, and the manual screen-reader checks that still need a person are in [docs/engineering/accessibility.md](docs/engineering/accessibility.md).
 
+### Loading, failure and recovery
+
+Requests that can fail share one pattern: `lib/feedback.ts` classifies the failure, and `components/feedback/StatusNote.tsx` shows it. Busy and done are polite announcements. A failure is an alert that says what didn't happen and confirms the person's work is still on screen. It also offers one recovery control: **Retry** (offline, network or server error), **Sign in** (expired session, returning to the same page), or a prompt to fix refused input. Downloads count as done only once the whole file has arrived, so an empty or interrupted body is reported as a failure. The pattern covers the Build Hub and Template Hub exports, template save and delete, the Project Studio export and the Website Analyzer. The palette and Settings have their own Retry. `tests/feedback.test.mjs` covers the classifier and download rules. `browser-tests/feedback.spec.ts` simulates lost connectivity, expired sign-in, and failed and interrupted downloads, and checks that entered data survives each.
+
 ### Universal search
 
 Press **Ctrl+K** (⌘K on a Mac) on any page, or use **Search everything** in either shell's rail, to search tools, hubs, components, dictionary terms, reference docs, playbooks, styles and starter templates by title, tag or language. Arrow keys move, Enter opens, Esc closes. The result count is announced to screen readers.
