@@ -1,0 +1,32 @@
+name: Staged RLS check
+# Proves the authorization boundary against a staging Supabase project with two
+# real member accounts. Manual only, never on pull requests: it needs database
+# secrets, which live in the protected "staging" environment (Settings →
+# Environments) so a reviewer approves each run. See docs/engineering/release.md.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rls:
+    name: RLS boundary (staging)
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Migrations applied to staging
+        run: npm run db:status
+        env:
+          SUPABASE_DB_URL: ${{ secrets.STAGING_SUPABASE_DB_URL }}
+      - name: Two-account RLS boundary
+        run: npm run verify:rls
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}

@@ -27,7 +27,17 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
 
   // No Supabase configured (a preview deploy without env vars, say): pass the
   // request through untouched rather than failing every route.
-  if (!hasSupabasePublicEnv) return response;
+  if (!hasSupabasePublicEnv) {
+    // Per-account APIs can't answer without the database. Say so explicitly,
+    // uncached, instead of letting each route crash with a bare 500 (#27).
+    if (isAccountApi(request.nextUrl.pathname)) {
+      return NextResponse.json(
+        { error: "accounts_unavailable", message: "Accounts are not configured on this deployment." },
+        { status: 503, headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
+    return response;
+  }
 
   const supabase = createServerClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
     cookies: {
@@ -75,6 +85,21 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   }
 
   return response;
+}
+
+/** API routes whose answer depends on who is asking. */
+const ACCOUNT_API_PREFIXES = [
+  "/api/account",
+  "/api/assets",
+  "/api/collections",
+  "/api/preferences",
+  "/api/templates",
+];
+
+export function isAccountApi(path: string): boolean {
+  // The template ZIP export is anonymous and stateless, so it stays open.
+  if (path === "/api/templates/export") return false;
+  return ACCOUNT_API_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }
 
 /** Routes that require a signed-in user. */

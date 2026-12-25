@@ -40,7 +40,7 @@ import {
   type Deployment,
   type Project,
 } from "@/lib/engineering/metrics";
-import { storeSchema } from "@/lib/engineering/storage";
+import { loadStore, saveStore, STORE_KEY } from "@/lib/engineering/persist";
 import { example } from "@/lib/engineering/sample";
 import { download, Modal, type Context } from "./shared";
 import { Overview, Deployments, Services, Forecast } from "./Delivery";
@@ -93,7 +93,6 @@ const groups = [
     ],
   },
 ] as const;
-const storageKey = "dal.engineering.v1";
 type Store = { projects: Project[]; id: string; days: number; end: string };
 type Props = { view: View; catalog: SearchEntry[] };
 function initial(): Store {
@@ -137,19 +136,17 @@ export function Workbench({ view, catalog }: Props) {
   const [event, edit] = useState<Deployment>();
   const [confirm, ask] = useState(false);
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(storageKey);
-      if (raw) {
-        const parsed: Store = storeSchema.parse(JSON.parse(raw));
-        if (!parsed.projects.some((p) => p.id === parsed.id)) throw Error();
-        latest.current = parsed;
-        set(parsed);
-      }
-      persisted.current = raw;
-      collapse(localStorage.getItem("dal.compact") === "true");
-    } catch {
-      warn("Could not read browser storage. Export your work before leaving.");
+    const loaded = loadStore(localStorage, STORE_KEY);
+    if (loaded.store) {
+      latest.current = loaded.store as Store;
+      set(loaded.store as Store);
     }
+    // After recovery the stored copy is set aside; the next save may replace it.
+    persisted.current = loaded.raw;
+    warn(loaded.warning);
+    try {
+      collapse(localStorage.getItem("dal.compact") === "true");
+    } catch {}
     if (new URLSearchParams(location.search).has("search")) open("search");
     mount(true);
     function shortcut(e: KeyboardEvent) {
@@ -170,22 +167,9 @@ export function Workbench({ view, catalog }: Props) {
     const next = { ...latest.current, ...patch };
     latest.current = next;
     set(next);
-    try {
-      if (persisted.current !== localStorage.getItem(storageKey)) {
-        warn(
-          "Browser data changed or needs recovery. Download your work before reloading. The original data has been preserved.",
-        );
-        return;
-      }
-      const raw = JSON.stringify(next);
-      localStorage.setItem(storageKey, raw);
-      persisted.current = raw;
-      warn("");
-    } catch {
-      warn(
-        "Changes are only in memory. Storage unavailable or full. Export before leaving.",
-      );
-    }
+    const result = saveStore(localStorage, next, persisted.current ?? null, STORE_KEY);
+    persisted.current = result.raw;
+    warn(result.warning);
   }
   const project = store.projects.find((p) => p.id === store.id)!;
   function update(patch: Partial<Project>) {

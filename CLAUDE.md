@@ -151,8 +151,11 @@ npm run db:push      # apply pending migrations
 npm run db:seed      # port content/docs into Supabase (idempotent)
 npm run verify:rls   # prove the RLS boundary still holds (12 checks, direct to Postgres)
 npm run verify:app   # authenticated end-to-end over HTTP (13 checks, server must be running)
+npm run check        # inventory + typecheck + lint + tests (the CI "Quality checks" job)
 npm run inventory    # coverage report; exits 1 on an error finding (add -- --write to refresh docs/engineering/inventory.md)
 ```
+
+CI, the staged RLS workflow, Dependabot and rollback are documented in `docs/engineering/release.md`.
 
 ### Three notes for whoever picks this up
 1. **`@supabase/ssr` must stay ≥ 0.12.** Version 0.6.1 imports `GenericSchema` from a deep

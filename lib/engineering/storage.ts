@@ -11,7 +11,7 @@ export const eventSchema = z.object({
   lead: z.number().nonnegative(),
   recovery: z.number().nonnegative().nullable(),
 });
-const site = z.object({
+export const siteSchema = z.object({
   lab: z.array(labSchema).max(2).optional(),
   url: z.url({ protocol: /^https?$/ }),
   at: z.iso.datetime(),
@@ -49,7 +49,7 @@ export const projectSchema = z.object({
   synthetic: z.boolean().optional(),
   notes: z.record(z.string(), z.array(z.string())),
   events: z.array(eventSchema),
-  sites: z.array(site).max(5).optional(),
+  sites: z.array(siteSchema).max(5).optional(),
 });
 export const storeSchema = z
   .object({

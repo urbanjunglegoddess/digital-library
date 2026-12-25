@@ -7,6 +7,7 @@ import { ALL_TARGETS, DEFAULT_TARGET, TARGETS_BY_KEY } from "@/lib/targets";
 import { specFor } from "@/lib/composer";
 import { CanvasItem } from "./CanvasItem";
 import { generate, fileList } from "./generate";
+import { exportReadiness } from "@/lib/capabilities";
 import type { DocSnippet, LayoutKey, StackItem, TrayItem } from "./types";
 import "./build.css";
 
@@ -138,6 +139,8 @@ export function BuildComposer({
     [stack, target, skin, title, snippetsBySlug],
   );
   const files = useMemo(() => fileList(stack, target, title), [stack, target, title]);
+  // Same rule the export route applies, so the button never offers a refused download.
+  const readiness = useMemo(() => exportReadiness(stack, target), [stack, target]);
 
   const dragRef = useRef<{ uid: string; sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null);
 
@@ -220,11 +223,12 @@ export function BuildComposer({
   }
 
   const [exportState, setExportState] = useState("");
+  useEffect(() => setExportState(""), [stack, target, title, skin]);
   async function exportCode(){
     setExportState("Preparing…");
     try {
       const res=await fetch("/api/templates/export",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,skin,target,stack})});
-      if(!res.ok)throw Error((await res.json()).message);
+      if(!res.ok)throw Error(await res.json().then((b)=>b.message as string,()=>"Export failed ("+res.status+"). Retry."));
       const link=document.createElement("a");
       link.href=URL.createObjectURL(await res.blob());
       link.download="components-"+skin+".zip";
@@ -274,8 +278,8 @@ export function BuildComposer({
                     </span>
                     <span className="bh-tray__name">{t.name}</span>
                     {!t.renderable && (
-                      <span className="bh-tray__flag" title="No composer renderer yet">
-                        doc
+                      <span className="bh-tray__flag" title="Reference only: no code generator yet">
+                        doc<span className="bh-sr"> (reference only, not exportable)</span>
                       </span>
                     )}
                   </button>
@@ -473,7 +477,7 @@ export function BuildComposer({
 
       <div className="bh-inspect__foot">
         <span className="bh-eyebrow">Output · {files.length} files</span>
-        <p className="bh-files">{files.join(" · ")}</p>
+        <p className="bh-files">{files.length ? files.join(" · ") : readiness.reason}</p>
       </div>
     </div>
   );
@@ -562,9 +566,21 @@ export function BuildComposer({
               Audit
             </button>
           )}
-          <button type="button" className="bh-btn bh-btn--primary" onClick={exportCode} disabled={exportState==="Preparing…" || !files.length || !stack.length} title={files.length?"Download component code":"Choose supported components and a code target"}>
+          <button
+            type="button"
+            className="bh-btn bh-btn--primary"
+            onClick={exportCode}
+            disabled={exportState === "Preparing…" || !readiness.ready}
+            aria-describedby="bh-export-note"
+          >
             Export ZIP
-          </button><span role="status">{exportState}</span>
+          </button>
+          <span id="bh-export-note" className="bh-export-note">
+            {readiness.reason}
+          </span>
+          <span role="status" className="bh-export-note">
+            {exportState}
+          </span>
         </div>
       </header>
 
@@ -679,6 +695,13 @@ export function BuildComposer({
                   {copied ? "Copied" : "Copy"}
                 </button>
               </div>
+              {!readiness.ready && stack.length > 0 && (
+                <p className="bh-code__note" role="note">
+                  {targetMeta?.emit
+                    ? readiness.reason
+                    : `${targetMeta?.label ?? target} is not generated yet. Below are the reference snippets documented for these components, for comparison only; they are not part of any export.`}
+                </p>
+              )}
               <pre className="bh-code__pre">
                 <code>{code}</code>
               </pre>

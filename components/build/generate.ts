@@ -1,6 +1,7 @@
 import { TARGETS_BY_KEY } from "@/lib/targets";
 import { pickSnippet } from "@/lib/snippets";
 import { hasRenderer, inputKinds } from "@/lib/composer";
+import { exportReadiness } from "@/lib/capabilities";
 import type { DocSnippet, StackItem } from "./types";
 
 export type SnippetsBySlug = Record<string, DocSnippet[]>;
@@ -355,7 +356,11 @@ export function generate(
       " before generating code."
     );
   const jsx = target !== "html";
-  const body = stack.map((i) => elementSource(i, jsx)).join("\n    ");
+  // Ids come from position, not the editor's random uids, so the preview text is
+  // byte-for-byte what the export route ships for the same stack.
+  const body = stack
+    .map((i, n) => elementSource({ ...i, uid: "item" + n }, jsx))
+    .join("\n    ");
   if (!jsx)
     return (
       '<div class="stack" data-style="' +
@@ -375,8 +380,8 @@ export function generate(
   );
 }
 export function fileList(stack: StackItem[], target: string, title: string) {
+  if (!exportReadiness(stack, target).ready) return [];
   const t = TARGETS_BY_KEY[target];
-  if (!t?.emit || stack.some((s) => !hasRenderer(s.slug))) return [];
   return [
     identifier(title) + "." + t.ext,
     "styles/tokens.css",

@@ -1,3 +1,4 @@
+import { siteSchema } from "@/lib/engineering/storage";
 import { LabReview } from "./LabReview";
 import { compareReviews } from "@/lib/engineering/review";
 import Link from "next/link";
@@ -93,14 +94,23 @@ export function Website({
               body: JSON.stringify({ url }),
             });
             const data = await response.json();
-            if (!response.ok) fail(data.error);
+            // Save only a complete review: a malformed answer is reported,
+            // never stored half-filled next to the earlier reviews (#28).
+            const review = response.ok ? siteSchema.safeParse(data) : null;
+            if (!response.ok) fail(data.error ?? `Analysis failed (HTTP ${response.status}). Try again.`);
+            else if (!review?.success) fail("The analysis came back incomplete, so nothing was saved. Try again.");
             else {
-              update({ sites: [data, ...sites].slice(0, 5) });
+              update({ sites: [review.data, ...sites].slice(0, 5) });
               select(0);
               choose("All checks");
             }
-          } catch {
-            fail("Analysis unavailable. Please try again.");
+          } catch (err) {
+            if ((err as Error)?.name === "AbortError") return;
+            fail(
+              navigator.onLine === false
+                ? "You appear to be offline. Reconnect and try again; earlier reviews are unchanged."
+                : "Analysis unavailable. Please try again; earlier reviews are unchanged.",
+            );
           } finally {
             working(false);
           }

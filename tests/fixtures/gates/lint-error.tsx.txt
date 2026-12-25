@@ -1,0 +1,9 @@
+// Intentionally broken: a hook called conditionally.
+import { useState } from "react";
+export function Broken({ on }: { on: boolean }) {
+  if (on) {
+    const [value] = useState(0);
+    return <p>{value}</p>;
+  }
+  return null;
+}

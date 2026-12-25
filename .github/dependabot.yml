@@ -1,0 +1,22 @@
+# Weekly dependency maintenance (roadmap #29). Each update is a PR that must
+# pass the same checks as any other change. See docs/engineering/release.md.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Majors of the framework and auth libraries are planned upgrades, not drive-bys.
+      - dependency-name: next
+        update-types: [version-update:semver-major]
+      - dependency-name: "@supabase/*"
+        update-types: [version-update:semver-major]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

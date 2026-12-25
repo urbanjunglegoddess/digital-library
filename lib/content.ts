@@ -1,4 +1,5 @@
 import "server-only";
+import { isPublished } from "./publication";
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
@@ -134,7 +135,7 @@ function readAll(): ComponentDoc[] {
   });
 
   docs.sort((a, b) => a.name.localeCompare(b.name));
-  cache = docs.filter((doc) => ["built", "audited", "reusable"].includes(doc.status));
+  cache = docs.filter((doc) => isPublished(doc.status));
   return cache;
 }
 

@@ -1,0 +1,4 @@
+// Intentionally broken: an assertion that cannot pass.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+test("this fixture must fail", () => assert.equal(1 + 1, 3));
