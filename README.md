@@ -123,6 +123,18 @@ and the policies in `supabase/migrations/0001_init.sql` decide what comes back.
 paths and the negative ones: cross-user reads, forged inserts, privilege
 escalation) and fails loudly if a policy stops working.
 
+**One publication rule.** `lib/publication.ts` defines "published" (`built`,
+`audited`, `reusable`). The MDX catalog, the sitemap, the Build and Template Hub
+trays, the export allow-list and the dashboard all use it, and the RLS policies
+apply the same list; `tests/publication.test.mjs` fails if the SQL and the code
+drift apart, or if a search function bypasses RLS. Drafts never become static
+pages; admins see them only through per-request, RLS-checked queries.
+`browser-tests/boundaries.spec.ts` checks over HTTP that the sitemap lists exactly
+the published docs, that unpublished URLs 404, that a stale or forged session is
+treated as signed out, and that per-viewer responses are `private, no-store`
+while catalog pages stay CDN-cacheable. Account APIs answer `503` with a reason
+when Supabase is not configured instead of crashing.
+
 **Static first.** The 102 component pages and the reference pages are prerendered.
 Per-viewer fragments — the account block in the rail, "save to collection", the
 preferred skin — hydrate against small JSON endpoints instead of forcing those

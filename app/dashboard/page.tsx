@@ -8,6 +8,7 @@ import {
   type ComponentStatus,
 } from "@/lib/content";
 import { getViewer } from "@/lib/auth";
+import { isPublished } from "@/lib/publication";
 import { listCollections } from "@/lib/collections";
 import { listTemplates } from "@/lib/templates";
 
@@ -30,7 +31,6 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 const BANKED: ComponentStatus[] = ["audited", "reusable"];
-const PUBLISHED: ComponentStatus[] = ["built", "audited", "reusable"];
 
 const LADDER: { key: ComponentStatus; label: string }[] = [
   { key: "idea", label: "Idea" },
@@ -96,7 +96,7 @@ export default async function DashboardPage() {
   const total = components.length;
   const families = categories.length;
   const banked = components.filter((c) => BANKED.includes(c.status)).length;
-  const attention = components.filter((c) => !PUBLISHED.includes(c.status)).length;
+  const attention = components.filter((c) => !isPublished(c.status)).length;
   const coverage = total ? Math.round((banked / total) * 100) : 0;
 
   const counts = LADDER.map((s) => ({
