@@ -1,5 +1,20 @@
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+
+/**
+ * Accessibility fixes for generated markup (roadmap #34): code blocks that
+ * scroll sideways can be reached and scrolled with the keyboard, and task-list
+ * checkboxes, which are read-only, say whether the item is done.
+ */
+const components: Components = {
+  pre: ({ node: _node, ...props }) => <pre tabIndex={0} {...props} />,
+  input: ({ node: _node, ...props }) =>
+    props.type === "checkbox" ? (
+      <input {...props} aria-label={props.checked ? "Done" : "Not done"} />
+    ) : (
+      <input {...props} />
+    ),
+};
 
 /**
  * Renders a ported deep-spec doc body. The content is treated as GitHub-
@@ -10,7 +25,9 @@ import remarkGfm from "remark-gfm";
 export function Markdown({ children }: { children: string }) {
   return (
     <div className="doc-prose">
-      <ReactMarkdown remarkPlugins={[remarkGfm]}>{children}</ReactMarkdown>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+        {children}
+      </ReactMarkdown>
     </div>
   );
 }

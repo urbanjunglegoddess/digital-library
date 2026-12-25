@@ -146,6 +146,9 @@ export function BuildComposer({
 
   const topZ = () => stack.reduce((m, i) => Math.max(m, i.layer?.z ?? 0), 0);
 
+  // Polite announcements for changes a screen reader would otherwise miss (#34).
+  const [said, say] = useState("");
+
   function append(t: TrayItem) {
     const item = seed(t.slug, t.name, t.category);
     const n = stack.length;
@@ -153,6 +156,7 @@ export function BuildComposer({
     setStack((s) => [...s, item]);
     setSelected(item.uid);
     setSheet(null);
+    say(`Added ${t.name}. ${n + 1} on the canvas.`);
   }
 
   function setLayer(uid: string, patch: Partial<{ x: number; y: number; z: number }>) {
@@ -207,6 +211,10 @@ export function BuildComposer({
   }
 
   function move(uid: string, dir: -1 | 1) {
+    const idx = stack.findIndex((i) => i.uid === uid);
+    const to = idx + dir;
+    if (idx !== -1 && to >= 0 && to < stack.length)
+      say(`Moved ${stack[idx].name} to position ${to + 1} of ${stack.length}.`);
     setStack((s) => {
       const idx = s.findIndex((i) => i.uid === uid);
       const to = idx + dir;
@@ -218,6 +226,8 @@ export function BuildComposer({
   }
 
   function remove(uid: string) {
+    const gone = stack.find((i) => i.uid === uid);
+    if (gone) say(`Removed ${gone.name}. ${stack.length - 1} on the canvas.`);
     setStack((s) => s.filter((i) => i.uid !== uid));
     setSelected((cur) => (cur === uid ? null : cur));
   }
@@ -293,7 +303,7 @@ export function BuildComposer({
         )}
       </div>
       <p className="bh-tray__hint">
-        Click to append to the canvas. Reorder from the inspector.
+        Press Enter or click to append to the canvas. Reorder from the inspector.
       </p>
     </div>
   );
@@ -585,11 +595,21 @@ export function BuildComposer({
       </header>
 
       <div className="bh-body">
+        <p className="bh-sr" role="status" aria-live="polite">
+          {said}
+        </p>
+        <p className="bh-sr" id="bh-move-help">
+          Use the arrow keys to move the layer; hold Shift for larger steps.
+        </p>
         <aside className="bh-panel bh-panel--tray" aria-label="Component tray">
+          {/* The tray holds 100+ buttons: let keyboard users jump past it (#34, WCAG 2.4.1). */}
+          <a className="bh-skip" href="#bh-canvas">
+            Skip to the canvas
+          </a>
           {trayPanel}
         </aside>
 
-        <section className="bh-stagewrap" aria-label="Canvas">
+        <section id="bh-canvas" tabIndex={-1} className="bh-stagewrap" aria-label="Canvas">
           <div className="bh-stagebar">
             <button
               type="button"
@@ -654,11 +674,29 @@ export function BuildComposer({
                         type="button"
                         className="bh-slot__hit"
                         onClick={() => setSelected(item.uid)}
+                        onKeyDown={
+                          layout === "layered"
+                            ? (e) => {
+                                // Arrow keys move a layer: the keyboard alternative to dragging.
+                                const step = e.shiftKey ? 32 : 8;
+                                const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+                                if (!d) return;
+                                e.preventDefault();
+                                const l = item.layer ?? { x: 28, y: 28, z: 1 };
+                                const x = Math.max(0, l.x + d[0]);
+                                const y = Math.max(0, l.y + d[1]);
+                                setSelected(item.uid);
+                                setLayer(item.uid, { x, y });
+                                say(`${item.name} at ${x}, ${y}.`);
+                              }
+                            : undefined
+                        }
                         aria-label={
                           layout === "layered"
-                            ? `Select and drag ${item.name}`
+                            ? `Select and move ${item.name}`
                             : `Select ${item.name}`
                         }
+                        aria-describedby={layout === "layered" ? "bh-move-help" : undefined}
                       />
                       {isSel && (
                         <span className="bh-slot__tag">{item.name} · selected</span>

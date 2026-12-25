@@ -87,6 +87,8 @@
 
 .set-note a {
   color: var(--dl-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 /* The saved indicator doubles as a warning when the account write failed. */

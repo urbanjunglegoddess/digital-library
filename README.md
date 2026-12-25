@@ -55,6 +55,10 @@ The 30 skins are defined once, as `--sk-*` tokens per `[data-style]` block in `s
 
 Optional `--sk-card-fg` and `--sk-field-fg` tokens set text colour on cards and fields when it differs from the page (Skeuomorphism's cream cards needed dark text).
 
+### Accessibility
+
+Intake, search, composition and export are tested with the keyboard alone, at 640 px and 320 px (200% and 400% zoom), with reduced motion, and under axe-core's WCAG 2.2 AA rules across 15 pages (`browser-tests/keyboard.spec.ts`, `browser-tests/a11y.spec.ts`). Results, fixes, and the manual screen-reader checks that still need a person are in [docs/engineering/accessibility.md](docs/engineering/accessibility.md).
+
 ### Universal search
 
 Press **Ctrl+K** (⌘K on a Mac) on any page, or use **Search everything** in either shell's rail, to search tools, hubs, components, dictionary terms, reference docs, playbooks, styles and starter templates by title, tag or language. Arrow keys move, Enter opens, Esc closes. The result count is announced to screen readers.

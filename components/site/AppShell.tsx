@@ -199,13 +199,12 @@ function LibraryShell({ children, pathname }: { children: React.ReactNode; pathn
           type="button"
           className="app-rail__search"
           onClick={openPalette}
-          aria-label="Search everything"
           aria-keyshortcuts="Control+K Meta+K"
           title="Search everything (Ctrl+K)"
         >
           <span aria-hidden="true">⌕</span>
           <span className="app-rail__search-label">Search everything</span>
-          <kbd className="app-rail__search-key">⌘K</kbd>
+          <kbd className="app-rail__search-key" aria-hidden="true">⌘K</kbd>
         </button>
 
         <nav className="app-nav" aria-label="Primary" id="app-primary-nav">

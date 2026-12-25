@@ -273,6 +273,12 @@ export function Workbench({ view, catalog }: Props) {
       </div>
     </>
   );
+  const initials = project.name
+    .split(/\s+/)
+    .map((s) => s[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
   const navEntries = groups.flatMap((g) =>
     g.items.map(([href, name]) => ({ href, name, group: g.name })),
   );
@@ -341,15 +347,15 @@ export function Workbench({ view, catalog }: Props) {
           </div>
           <div className="en-flex">
             <button
-              aria-label="Search everything"
               className="en-search en-flex"
+              aria-keyshortcuts="Control+K Meta+K"
               onClick={() => {
                 open("search");
               }}
             >
               <Search />
               <span>Search everything</span>
-              <kbd>⌘ K</kbd>
+              <kbd aria-hidden="true">⌘ K</kbd>
             </button>
             <button
               aria-label="Help"
@@ -361,15 +367,10 @@ export function Workbench({ view, catalog }: Props) {
             <i />
             <button
               className="en-avatar"
-              aria-label="Manage projects"
+              aria-label={initials + ", manage projects"}
               onClick={() => open("projects")}
             >
-              {project.name
-                .split(/\s+/)
-                .map((s) => s[0])
-                .join("")
-                .slice(0, 2)
-                .toUpperCase()}
+              {initials}
             </button>
           </div>
         </header>

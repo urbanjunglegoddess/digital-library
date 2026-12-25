@@ -101,7 +101,7 @@
   font-weight: 400;
 }
 .tm-table thead th { color: var(--dl-ink-soft); font-weight: 600; }
-.tm-pass { color: var(--dl-success); }
+.tm-pass { color: oklch(42% 0.12 150); }
 .tm-fail { color: var(--dl-danger); font-weight: 600; }
 .tm-sr {
   position: absolute;
