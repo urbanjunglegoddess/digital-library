@@ -47,6 +47,14 @@ For public deployments, enforce traffic limits and egress restrictions at the ho
 
 Failures are explicit: an unknown or unreachable host, a timeout, a redirect loop, a private or non-HTML destination and an oversize page each return their own message (HTTP 422), and the route allows 20 reviews per minute per client (HTTP 429). `tests/fetch.test.mjs` drives all of these against a local fixture server, with DNS replaced so the real destination checks run on every hop.
 
+### Themes
+
+The 30 skins are defined once, as `--sk-*` tokens per `[data-style]` block in `styles/tokens.css`. `lib/styles.ts` registers them and the 0001/0002 migrations seed the same keys, names and order. `tests/themes.test.mjs` fails if any of the three disagree or a skin is missing one of the 17 required tokens.
+
+`npm run themes` measures WCAG 2.2 contrast for six text pairs per skin (page, card, field, button, button hover, secondary text), compositing translucent colours and taking a gradient's weakest stop. Skins that fall short are written to `lib/theme-limits.ts` (`npm run themes -- --write`) and labelled **low contrast** in every style picker. `/reference/themes` renders each skin with its button in default, hover, focus and disabled states, a field and a card, beside the measured ratios. `browser-tests/themes.spec.ts` checks it at phone, tablet and desktop widths; screenshots are in `docs/engineering/themes-*.png`.
+
+Optional `--sk-card-fg` and `--sk-field-fg` tokens set text colour on cards and fields when it differs from the page (Skeuomorphism's cream cards needed dark text).
+
 ### Universal search
 
 Press **Ctrl+K** (⌘K on a Mac) on any page, or use **Search everything** in either shell's rail, to search tools, hubs, components, dictionary terms, reference docs, playbooks, styles and starter templates by title, tag or language. Arrow keys move, Enter opens, Esc closes. The result count is announced to screen readers.

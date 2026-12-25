@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ALL_STYLES, STYLE_NAMES } from "@/lib/styles";
+import { ALL_STYLES, STYLE_NAMES, styleLabel } from "@/lib/styles";
 import { PREF_SKIN, PREF_TARGET, getPref } from "@/lib/prefs";
 import { ALL_TARGETS, DEFAULT_TARGET, TARGETS_BY_KEY } from "@/lib/targets";
 import { specFor } from "@/lib/composer";
@@ -510,7 +510,7 @@ export function BuildComposer({
             >
               {ALL_STYLES.map((k) => (
                 <option key={k} value={k}>
-                  {STYLE_NAMES[k]}
+                  {styleLabel(k)}
                 </option>
               ))}
             </select>

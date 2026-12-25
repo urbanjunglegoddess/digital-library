@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ALL_STYLES, STYLE_NAMES } from "@/lib/styles";
+import { ALL_STYLES, STYLE_NAMES, styleLabel } from "@/lib/styles";
 import { hasRenderer, specFor } from "@/lib/composer";
 import { exportReadiness } from "@/lib/capabilities";
 import { ALL_TARGETS, DEFAULT_TARGET } from "@/lib/targets";
@@ -473,7 +473,7 @@ export function TemplateHub({ tray }: { tray: TrayItem[] }) {
                 >
                   {ALL_STYLES.map((k) => (
                     <option key={k} value={k}>
-                      {STYLE_NAMES[k]}
+                      {styleLabel(k)}
                     </option>
                   ))}
                 </select>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { STYLE_NAMES } from "@/lib/styles";
+import { STYLE_NAMES, styleLabel } from "@/lib/styles";
 import { PREF_SKIN, getPref } from "@/lib/prefs";
 
 /**
@@ -59,7 +59,7 @@ export function StyleSwitcher({
             aria-pressed={key === active}
             onClick={() => choose(key)}
           >
-            {STYLE_NAMES[key] ?? key}
+            {styleLabel(key)}
           </button>
         ))}
       </div>
