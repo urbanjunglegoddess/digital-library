@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import { views, type View } from "@/lib/engineering/routes";
 import { DESTINATIONS, HUB_KEYS } from "@/lib/navigation";
+import { ProjectHome } from "./Home";
 import {
   analyze,
   dateKey,
@@ -430,27 +431,11 @@ export function Workbench({ view, catalog }: Props) {
             )}
           </div>
           {view === "overview" && (
-            <section className="en-quick" aria-label="Project shortcuts">
-              <Link href="/engineering/studio">
-                <PanelsTopLeft />
-                Build a client project
-              </Link>
-              <Link href="/engineering/playbooks">
-                <BookOpen />
-                Review a decision
-              </Link>
-              <Link href="/knowledge">
-                <Blocks />
-                Explore {
-                  catalog.filter((c) => c.group === "Component").length
-                }{" "}
-                components
-              </Link>
-              <button onClick={ctx.upload}>
-                <Upload />
-                Import CSV
-              </button>
-            </section>
+            <ProjectHome
+              ctx={ctx}
+              catalog={catalog}
+              openProjects={() => open("projects")}
+            />
           )}
           {view === "overview" && (
             <Website key={"inline-" + project.id} ctx={ctx} compact />
