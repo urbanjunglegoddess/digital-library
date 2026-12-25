@@ -59,7 +59,7 @@
     "@electric-sql/pglite": "^0.6.3",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.1.0",
-    "@types/node": "^22.10.0",
+    "@types/node": "^26.6.12",
     "@types/papaparse": "^5.5.3",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
