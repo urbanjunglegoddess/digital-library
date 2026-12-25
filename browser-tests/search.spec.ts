@@ -117,3 +117,22 @@ test("a signed-in viewer also finds their own templates; others do not", async (
   await expect(other.getByRole("dialog", { name: "Search everything" }).getByRole("status")).toHaveText("No results");
   await other.close();
 });
+
+// Esc then an immediate Ctrl+K used to leave the palette shut: the browser's
+// late close event overrode the reopen. Both shells share the palette.
+for (const path of ["/knowledge", "/"])
+  test(`Esc then Ctrl+K reopens the palette at once on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const box = page.getByRole("combobox", { name: /Search tools, components/ });
+    await expect(async () => {
+      await page.keyboard.press("Control+k");
+      await expect(box).toBeFocused({ timeout: 500 });
+    }).toPass();
+    for (let round = 0; round < 15; round++) {
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Control+k");
+      await expect(box, `round ${round}`).toBeFocused({ timeout: 2000 });
+    }
+    await page.keyboard.press("Escape");
+    await expect(page.locator("dialog.palette")).not.toHaveAttribute("open");
+  });

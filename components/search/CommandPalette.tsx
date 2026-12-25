@@ -20,12 +20,21 @@ const SUGGESTED = ["Knowledge Hub", "Dictionary", "Template Hub", "Build Hub", "
 
 let memo: { entries: SearchEntry[]; status: Status } | null = null;
 
+/**
+ * Counts shortcut presses made while the palette is shut. The dialog's close
+ * event arrives a task after it closes; a press in between would otherwise be
+ * lost, because the shell's state still reads "open" (#32).
+ */
+let reopenRequests = 0;
+
 export function usePaletteShortcut(open: () => void) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         if (document.querySelector("dialog[open]:not(.palette)")) return;
         e.preventDefault();
+        const palette = document.querySelector<HTMLDialogElement>("dialog.palette");
+        if (palette && !palette.open) reopenRequests++;
         open();
       }
     }
@@ -46,6 +55,8 @@ export function CommandPalette({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  // The reopen count when the dialog last opened (see reopenRequests).
+  const seen = useRef(0);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [status, setStatus] = useState<Status>(memo?.status ?? "loading");
@@ -76,6 +87,7 @@ export function CommandPalette({
     const el = ref.current;
     if (!el) return;
     if (open && !el.open) {
+      seen.current = reopenRequests;
       el.showModal();
       setQuery("");
       setActive(0);
@@ -125,7 +137,26 @@ export function CommandPalette({
       ref={ref}
       className="palette"
       aria-label="Search everything"
-      onClose={onClose}
+      onClose={() => {
+        const el = ref.current;
+        // A late close event for a dialog that has since reopened: ignore it.
+        if (!el || el.open) return;
+        // Ctrl+K pressed after the dialog shut but before this event: the
+        // shell never saw state change, so reopen here instead of closing.
+        if (reopenRequests !== seen.current) {
+          seen.current = reopenRequests;
+          el.showModal();
+          requestAnimationFrame(() => input.current?.focus());
+          return;
+        }
+        onClose();
+      }}
+      // Esc goes through state like every other close, so the shell and the
+      // dialog stay in step.
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
       onClick={(e) => e.target === ref.current && onClose()}
     >
       <div className="palette__box">
