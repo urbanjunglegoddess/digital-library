@@ -293,7 +293,7 @@ export function Playground({
             {copied ? "Copied!" : "Copy"}
           </button>
         </div>
-        <pre className="pg-code__pre">
+        <pre className="pg-code__pre" tabIndex={0}>
           <code>{code}</code>
         </pre>
       </section>

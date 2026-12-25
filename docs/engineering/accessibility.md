@@ -12,7 +12,7 @@ That configuration matches a public pull request, so `/search` shows its offline
 
 | Check | Command | Result |
 | --- | --- | --- |
-| axe-core, WCAG 2.0/2.1/2.2 A and AA rules, 15 pages | `npx playwright test a11y` | 15 / 15 pages with no violations |
+| axe-core, WCAG 2.0/2.1/2.2 A and AA rules, 15 pages at desktop width plus 5 at 390 px | `npx playwright test a11y` | 20 / 20 runs with no violations |
 | Keyboard-only tasks, zoom reflow, reduced motion | `npx playwright test keyboard` | 7 / 7 pass |
 | Intake form at 375 px and 1280 px, axe included | `npx playwright test intake` | pass |
 | Export controls by keyboard (Build Hub, Template Hub) | `npx playwright test exports` | pass |
@@ -33,7 +33,7 @@ skins on purpose, and the page states each measured ratio beside its swatch.
 | `label-content-name-mismatch` (2.5.3) | "Search everything" buttons in both shells; project avatar | The visible text is now the accessible name. The ⌘K hint is hidden from assistive technology. The avatar reads "OP, manage projects". |
 | `color-contrast` (1.4.3) | Rail footer, tag counts, Workspace labels, Build Hub drop zone, theme "Pass" cells | Raised to at least 4.5:1. The drop zone now uses the active skin's text colour. |
 | `link-in-text-block` (1.4.1) | Sign-in links on Settings | Underlined |
-| `scrollable-region-focusable` (2.1.1) | Code blocks in component docs | `tabIndex=0`, so they scroll from the keyboard |
+| `scrollable-region-focusable` (2.1.1) | Code blocks and tables in component docs, Workspace, Build Hub and workbench output | `tabIndex=0`, so they scroll from the keyboard. Caught on CI, where different fonts made a Workspace code block overflow; the 390 px pass now catches overflow regardless of fonts |
 | `label` (1.3.1, 4.1.2) | Task-list checkboxes in component docs | Each is named "Done" or "Not done" |
 | Bypass blocks (2.4.1) | Build Hub: the canvas sat behind 100+ tray buttons (over 400 Tab presses) | "Skip to the canvas" link at the top of the tray |
 | Dragging movements (2.5.7) | Layered canvas: positions could only be set by dragging | Arrow keys move the selected layer (Shift for larger steps). The control describes this. |

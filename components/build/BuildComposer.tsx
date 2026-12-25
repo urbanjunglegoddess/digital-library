@@ -743,7 +743,7 @@ export function BuildComposer({
                     : `${targetMeta?.label ?? target} is not generated yet. Below are the reference snippets documented for these components, for comparison only; they are not part of any export.`}
                 </p>
               )}
-              <pre className="bh-code__pre">
+              <pre className="bh-code__pre" tabIndex={0}>
                 <code>{code}</code>
               </pre>
             </div>

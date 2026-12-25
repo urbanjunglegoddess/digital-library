@@ -148,7 +148,7 @@ export function Reports(ctx: Context) {
         Includes the selected delivery period and all saved playbook answers.
         Export website reports separately from Website Analyzer.
       </p>
-      <pre>{text}</pre>
+      <pre tabIndex={0}>{text}</pre>
     </section>
   );
 }

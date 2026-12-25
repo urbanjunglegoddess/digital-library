@@ -246,7 +246,7 @@ export function Website({
           <p>
             {site.url} · {new Date(site.at).toLocaleString()}
           </p>
-          {comparison && <pre>{comparison}</pre>}
+          {comparison && <pre tabIndex={0}>{comparison}</pre>}
           <LabReview
             key={site.at}
             site={site}

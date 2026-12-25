@@ -112,7 +112,7 @@ export function Client({ project, update }: Context) {
             Web links and email addresses are masked automatically. Check names
             and other identifiers manually. Nothing is sent or published.
           </p>
-          <pre>{text}</pre>
+          <pre tabIndex={0}>{text}</pre>
           {!allowed && (
             <p>Select verified evidence to support the case study.</p>
           )}
