@@ -29,7 +29,8 @@
     "verify:demo": "npm run build:demo && node --import tsx scripts/verify-intake.mjs --demo",
     "test": "node --import tsx --test tests/*.test.mjs",
     "inventory": "node --import tsx scripts/inventory.mjs",
-    "smoke": "playwright test"
+    "smoke": "playwright test",
+    "check": "npm run inventory && npm run typecheck && npm run lint && npm test"
   },
   "exports": {
     "./styles/tokens.css": "./styles/tokens.css",

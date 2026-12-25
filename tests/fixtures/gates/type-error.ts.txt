@@ -1,0 +1,2 @@
+// Intentionally broken: a string assigned to a number.
+export const count: number = "three";

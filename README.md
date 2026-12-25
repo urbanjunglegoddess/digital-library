@@ -92,6 +92,7 @@ npm run db:seed                # load content/docs into Postgres
 | `npm run build`       | Production build                                     |
 | `npm run start`       | Serve the production build                           |
 | `npm run lint`        | ESLint (`next/core-web-vitals`)                      |
+| `npm run check`       | Every pre-merge gate except the build: inventory, typecheck, lint, tests. CI, rollback and staged RLS: `docs/engineering/release.md` |
 | `npm run typecheck`   | `tsc --noEmit` (strict)                              |
 | `npm run db:status`   | Which migrations are applied                         |
 | `npm run db:push`     | Apply pending migrations                             |
