@@ -13,6 +13,8 @@ import {
   Calculator,
   SquareTerminal,
   Blocks,
+  BookMarked,
+  BookA,
   PanelsTopLeft,
   CodeXml,
   Hammer,
@@ -34,6 +36,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { views, type View } from "@/lib/engineering/routes";
+import { DESTINATIONS, HUB_KEYS } from "@/lib/navigation";
 import {
   analyze,
   dateKey,
@@ -56,6 +59,15 @@ import { Calculators, DevTools } from "./Tools";
 import "@fontsource-variable/inter/index.css";
 import "@/styles/engineering.css";
 
+const HUB_ICONS = {
+  knowledge: Blocks,
+  reference: BookMarked,
+  dictionary: BookA,
+  search: Search,
+  templates: PanelsTopLeft,
+  build: Hammer,
+  workspace: CodeXml,
+} as const;
 const groups = [
   {
     name: "Workspace",
@@ -84,12 +96,11 @@ const groups = [
   {
     name: "Library",
     items: [
-      // Same labels as the library rail (components/site/AppShell.tsx), so a
-      // destination is called one thing wherever you reach it from.
-      ["/knowledge", "Knowledge Hub", Blocks],
-      ["/templates", "Template Hub", PanelsTopLeft],
-      ["/workspace", "Workspace", CodeXml],
-      ["/build", "Build Hub", Hammer],
+      // All seven hubs, named from lib/navigation.ts like the library rail, so
+      // a destination is called one thing wherever you reach it from.
+      ...HUB_KEYS.map(
+        (key) => [DESTINATIONS[key].href, DESTINATIONS[key].label, HUB_ICONS[key]] as const,
+      ),
     ],
   },
 ] as const;
@@ -242,12 +253,12 @@ export function Workbench({ view, catalog }: Props) {
       ))}
       <div className="en-bottom">
         <Link
-          href="/library"
-          title="Library overview"
-          aria-label="Library overview"
+          href={DESTINATIONS.library.href}
+          title={DESTINATIONS.library.label}
+          aria-label={DESTINATIONS.library.label}
         >
           <Layers />
-          <span>Library overview</span>
+          <span>{DESTINATIONS.library.label}</span>
           <ArrowUpRight />
         </Link>
         <button

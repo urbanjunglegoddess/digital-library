@@ -135,7 +135,9 @@ export function Playground({
   return (
     <div className="pg">
       <header className="pg-header">
-        <h1 className="pg-h1">Playground</h1>
+        <h1 className="pg-h1">
+          Workspace <span className="pg-h1-sub">· Playground</span>
+        </h1>
         <span className="pg-toolbadge">{meta?.name ?? slug}</span>
         <label className="pg-picker">
           <span className="pg-srlabel">Component</span>
