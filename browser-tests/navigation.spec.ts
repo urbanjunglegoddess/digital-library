@@ -26,6 +26,7 @@ test("analysis → component → playground → back keeps the project", async (
   await expect(page).toHaveURL(/\/knowledge\/[\w-]+$/);
   await page.getByText("Open in the Playground").click();
   await expect(page).toHaveURL(/\/workspace/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Workspace");
 
   // Back three times returns to the analyzer with the same project.
   await page.goBack();
@@ -50,14 +51,15 @@ test("analysis → component → playground → back keeps the project", async (
 test("the same destination has the same label in both shells", async ({
   page,
 }) => {
-  const shared = ["Knowledge Hub", "Template Hub", "Workspace", "Build Hub"];
+  // The seven hubs (lib/navigation.ts HUB_KEYS) are reachable from both shells.
+  const shared = ["Knowledge Hub", "Reference", "Dictionary", "Search", "Template Hub", "Build Hub", "Workspace"];
   await page.goto("/");
   const eng = page.getByRole("navigation", { name: "Engineering" });
   for (const label of [...shared, "Library overview"])
-    await expect(eng.getByRole("link", { name: label })).toBeVisible();
+    await expect(eng.getByRole("link", { name: label, exact: true })).toBeVisible();
   await page.goto("/knowledge");
   const rail = page.getByRole("navigation", { name: "Primary" });
-  for (const label of [...shared, "Library overview", "Reference"])
+  for (const label of [...shared, "Library overview"])
     await expect(rail.getByRole("link", { name: new RegExp(label) })).toBeVisible();
   await expect(rail.getByRole("link", { name: /Library home/ })).toHaveCount(0);
 });

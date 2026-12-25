@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -10,6 +10,9 @@ import {
   PREF_RAIL_COLLAPSED,
 } from "@/lib/prefs";
 import "@/styles/shell.css";
+import { DESTINATIONS, type DestinationKey } from "@/lib/navigation";
+import { CommandPalette, usePaletteShortcut } from "@/components/search/CommandPalette";
+import "@/styles/palette.css";
 
 /**
  * Global app shell — the thirteen product surfaces, at three sizes.
@@ -49,25 +52,27 @@ interface Surface {
   tab?: string;
 }
 
-const SURFACES: Surface[] = [
-  // Overview — where you are and what the library is doing.
-  { href: "/", label: "Engineering", glyph: "◈", hint: "Projects & delivery", group: "Overview", tab: "Home" },
-  { href: "/library", label: "Library overview", glyph: "◇", hint: "What the library holds", group: "Overview" },
-  { href: "/engineering/analyzer", label: "Website Analyzer", glyph: "◎", hint: "Review a public page", group: "Overview" },
-  { href: "/portal", label: "Portal", glyph: "⇄", hint: "Where items move", group: "Overview" },
-  { href: "/dashboard", label: "Dashboard", glyph: "▤", hint: "Where items report", group: "Overview" },
-  // Library — find and reference.
-  { href: "/knowledge", label: "Knowledge Hub", glyph: "❋", hint: "Component catalog", group: "Library", tab: "Library" },
-  { href: "/reference", label: "Reference", glyph: "§", hint: "Styles & taxonomies", group: "Library" },
-  { href: "/dictionary", label: "Dictionary", glyph: "❡", hint: "Terms & definitions", group: "Library" },
-  { href: "/search", label: "Search", glyph: "⌕", hint: "Find anything", group: "Library", tab: "Search" },
-  { href: "/templates", label: "Template Hub", glyph: "❐", hint: "Starters & kits", group: "Library" },
-  // Create — make and keep work.
-  { href: "/build", label: "Build Hub", glyph: "⚒", hint: "Compose & assemble", group: "Create", tab: "Build" },
-  { href: "/workspace", label: "Workspace", glyph: "◱", hint: "Your saved work", group: "Create" },
-  // Account — configuration.
-  { href: "/settings", label: "Settings", glyph: "⚙", hint: "Account & config", group: "Account" },
-];
+const SURFACES: Surface[] = (
+  [
+    // Overview — where you are and what the library is doing.
+    ["engineering", "◈", "Overview", "Home"],
+    ["library", "◇", "Overview"],
+    ["analyzer", "◎", "Overview"],
+    ["portal", "⇄", "Overview"],
+    ["dashboard", "▤", "Overview"],
+    // Library — find and reference.
+    ["knowledge", "❋", "Library", "Library"],
+    ["reference", "§", "Library"],
+    ["dictionary", "❡", "Library"],
+    ["search", "⌕", "Library", "Search"],
+    ["templates", "❐", "Library"],
+    // Create — make and keep work.
+    ["build", "⚒", "Create", "Build"],
+    ["workspace", "◱", "Create"],
+    // Account — configuration.
+    ["settings", "⚙", "Account"],
+  ] as [DestinationKey, string, NavGroup, string?][]
+).map(([key, glyph, group, tab]) => ({ ...DESTINATIONS[key], glyph, group, tab }));
 
 const TABS = SURFACES.filter((s) => s.tab);
 const OVERFLOW = SURFACES.filter((s) => !s.tab);
@@ -89,16 +94,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 }
 
 function LibraryShell({ children, pathname }: { children: React.ReactNode; pathname: string }) {
-  useEffect(()=>{
-    function jump(e:KeyboardEvent){
-      if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){
-        e.preventDefault();
-        location.assign("/?search=1");
-      }
-    }
-    document.addEventListener("keydown",jump);
-    return ()=>document.removeEventListener("keydown",jump);
-  },[]);
+  // Ctrl+K / ⌘K opens the same universal search as the workbench (#32).
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const openPalette = useCallback(() => setPaletteOpen(true), []);
+  usePaletteShortcut(openPalette);
   const [moreOpen, setMoreOpen] = useState(false);
   const [viewer, setViewer] = useState<ShellViewer | null>(null);
   // Distinguishes "not signed in" from "have not asked yet", so the rail can
@@ -171,6 +170,7 @@ function LibraryShell({ children, pathname }: { children: React.ReactNode; pathn
       <a href="#main" className="skip-link">
         Skip to content
       </a>
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
 
       <aside className={`app-rail${collapsed ? " app-rail--collapsed" : ""}`}>
         <div className="app-rail__head">
@@ -195,6 +195,17 @@ function LibraryShell({ children, pathname }: { children: React.ReactNode; pathn
             <span aria-hidden="true">{collapsed ? "»" : "«"}</span>
           </button>
         </div>
+        <button
+          type="button"
+          className="app-rail__search"
+          onClick={openPalette}
+          aria-keyshortcuts="Control+K Meta+K"
+          title="Search everything (Ctrl+K)"
+        >
+          <span aria-hidden="true">⌕</span>
+          <span className="app-rail__search-label">Search everything</span>
+          <kbd className="app-rail__search-key" aria-hidden="true">⌘K</kbd>
+        </button>
 
         <nav className="app-nav" aria-label="Primary" id="app-primary-nav">
           {GROUP_ORDER.map((group) => (

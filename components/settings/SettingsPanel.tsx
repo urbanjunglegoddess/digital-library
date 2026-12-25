@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ALL_STYLES, STYLE_NAMES } from "@/lib/styles";
+import { ALL_STYLES, STYLE_NAMES, styleLabel } from "@/lib/styles";
 import { ALL_TARGETS, DEFAULT_TARGET } from "@/lib/targets";
 import {
   PREF_SKIN,
@@ -83,7 +83,7 @@ export function SettingsPanel({ signedIn = false }: { signedIn?: boolean }) {
       : status === "local"
         ? "Saved in this browser"
         : status === "failed"
-          ? "Saved here, but not to your account"
+          ? "Saved in this browser, not to your account."
           : "";
 
   return (
@@ -97,6 +97,11 @@ export function SettingsPanel({ signedIn = false }: { signedIn?: boolean }) {
           >
             {statusText}
           </span>
+          {status === "failed" && (
+            <button type="button" className="set-retry" onClick={() => void persist(skin, target)}>
+              Retry account save
+            </button>
+          )}
         </div>
 
         <div className="set-grid">
@@ -109,7 +114,7 @@ export function SettingsPanel({ signedIn = false }: { signedIn?: boolean }) {
             >
               {ALL_STYLES.map((k) => (
                 <option key={k} value={k}>
-                  {STYLE_NAMES[k] ?? k}
+                  {styleLabel(k)}
                 </option>
               ))}
             </select>

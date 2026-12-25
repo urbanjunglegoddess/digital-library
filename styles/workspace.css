@@ -14,7 +14,7 @@
   --surface-3: oklch(24% 0.018 305);
   --text-1: oklch(92% 0.01 305);
   --text-2: oklch(70% 0.015 305);
-  --text-muted: oklch(55% 0.01 305);
+  --text-muted: oklch(68% 0.012 305);
   --border: oklch(30% 0.02 305);
   --border-hover: oklch(40% 0.03 305);
   --pg-mono: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
@@ -40,6 +40,7 @@
   background: var(--surface-1);
 }
 .pg-h1 { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+.pg-h1-sub { font-weight: 400; color: var(--muted, inherit); opacity: 0.75; }
 .pg-toolbadge {
   font-size: 0.7rem;
   font-weight: 500;

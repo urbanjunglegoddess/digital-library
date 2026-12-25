@@ -126,7 +126,7 @@
   font-size: 0.68rem;
   color: var(--dl-ink-soft);
 }
-.app-rail__foot-sub { opacity: 0.7; }
+.app-rail__foot-sub { color: var(--dl-ink-soft); }
 .app-main { flex: 1; min-width: 0; }
 
 /* Mobile-only chrome, off at desktop. */
@@ -428,4 +428,39 @@
   .app-rail--collapsed .app-account { padding: 0.4rem; }
   .app-rail--collapsed .app-account__labels,
   .app-rail--collapsed .app-account__out { display: none; }
+}
+
+/* Universal search button (roadmap #32) */
+.app-rail__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--dl-line);
+  border-radius: 8px;
+  background: var(--dl-surface);
+  color: var(--dl-ink-soft);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+.app-rail__search:hover { color: var(--dl-ink); border-color: var(--dl-line-2); }
+.app-rail__search:focus-visible { outline: 3px solid var(--dl-focus); outline-offset: 2px; }
+.app-rail__search-label { flex: 1; }
+.app-rail__search-key {
+  font-family: inherit;
+  font-size: 0.72rem;
+  padding: 1px 5px;
+  border: 1px solid var(--dl-line);
+  border-radius: 4px;
+}
+.app-rail--collapsed .app-rail__search-key { display: none; }
+.app-rail--collapsed .app-rail__search-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.app-rail--collapsed .app-rail__search { justify-content: center; width: 44px; align-self: center; }
+@media (max-width: 1023px) {
+  .app-rail__search { width: 44px; height: 44px; justify-content: center; padding: 0; }
+  .app-rail__search-key { display: none; }
+  .app-rail__search-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }

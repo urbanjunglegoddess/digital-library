@@ -188,7 +188,7 @@ export function History({ project, update, restore }: Context) {
               return (
                 <details key={key}>
                   <summary>{label} changed</summary>
-                  <pre>
+                  <pre tabIndex={0}>
                     {JSON.stringify(
                       { before: baseline[k], after: preview[k] },
                       null,

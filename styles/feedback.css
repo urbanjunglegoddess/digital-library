@@ -1,0 +1,30 @@
+/* Shared request feedback (roadmap #35). Colours follow the active page. */
+.fb-note { font-size: 0.85rem; line-height: 1.45; }
+.fb-note:empty { display: none; }
+.fb-note--busy { opacity: 0.85; }
+.fb-note--done { color: inherit; }
+.fb-note--error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid currentColor;
+  border-left-width: 4px;
+  border-radius: 6px;
+}
+.fb-note--error:focus { outline: 3px solid var(--dl-focus, #f5b400); outline-offset: 2px; }
+.fb-note__action {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.fb-note__action:focus-visible { outline: 3px solid var(--dl-focus, #f5b400); outline-offset: 2px; }

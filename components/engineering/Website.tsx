@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import type { SiteReport } from "@/lib/engineering/audit";
 import { download, type Context } from "./shared";
+import { describeFailure } from "@/lib/feedback";
+import { IDLE, StatusNote, type Status } from "@/components/feedback/StatusNote";
 
 function escapeText(text: string) {
   return text.replace(/[\\`*_{}[\]()<>#!|]/g, "\\$&");
@@ -60,7 +62,7 @@ export function Website({
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
   const [url, set] = useState("");
-  const [error, fail] = useState("");
+  const [error, fail] = useState<Status>(IDLE);
   const [busy, working] = useState(false);
   const [index, select] = useState(compact ? -1 : 0);
   const [filter, choose] = useState("All checks");
@@ -77,43 +79,64 @@ export function Website({
         .join("\n")
     : "";
   const issues = site?.findings.filter((f) => !f.pass).length;
+  const kept = "Earlier reviews are unchanged";
+  async function analyze() {
+    fail(IDLE);
+    working(true);
+    pending.current = new AbortController();
+    try {
+      const response = await fetch("/api/analyze", {
+        method: "POST",
+        signal: pending.current.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
+      const data = await response.json().catch(() => ({}));
+      // Save only a complete review: a malformed answer is reported,
+      // never stored half-filled next to the earlier reviews (#28).
+      const review = response.ok ? siteSchema.safeParse(data) : null;
+      if (!response.ok)
+        fail({
+          state: "error",
+          failure: describeFailure({
+            action: "analysis",
+            kept,
+            status: response.status,
+            detail: data.error,
+            fix: "Check the URL",
+          }),
+        });
+      else if (!review?.success)
+        fail({
+          state: "error",
+          failure: {
+            kind: "server",
+            recovery: "retry",
+            message: `The analysis came back incomplete, so nothing was saved. ${kept}. Retry.`,
+          },
+        });
+      else {
+        update({ sites: [review.data, ...sites].slice(0, 5) });
+        select(0);
+        choose("All checks");
+      }
+    } catch (err) {
+      if ((err as Error)?.name === "AbortError") return;
+      fail({
+        state: "error",
+        failure: describeFailure({ action: "analysis", kept, online: navigator.onLine }),
+      });
+    } finally {
+      working(false);
+    }
+  }
   return (
     <>
       <form
         className="en-url"
-        onSubmit={async (e) => {
+        onSubmit={(e) => {
           e.preventDefault();
-          fail("");
-          working(true);
-          pending.current = new AbortController();
-          try {
-            const response = await fetch("/api/analyze", {
-              method: "POST",
-              signal: pending.current.signal,
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ url }),
-            });
-            const data = await response.json();
-            // Save only a complete review: a malformed answer is reported,
-            // never stored half-filled next to the earlier reviews (#28).
-            const review = response.ok ? siteSchema.safeParse(data) : null;
-            if (!response.ok) fail(data.error ?? `Analysis failed (HTTP ${response.status}). Try again.`);
-            else if (!review?.success) fail("The analysis came back incomplete, so nothing was saved. Try again.");
-            else {
-              update({ sites: [review.data, ...sites].slice(0, 5) });
-              select(0);
-              choose("All checks");
-            }
-          } catch (err) {
-            if ((err as Error)?.name === "AbortError") return;
-            fail(
-              navigator.onLine === false
-                ? "You appear to be offline. Reconnect and try again; earlier reviews are unchanged."
-                : "Analysis unavailable. Please try again; earlier reviews are unchanged.",
-            );
-          } finally {
-            working(false);
-          }
+          analyze();
         }}
       >
         <Globe />
@@ -134,7 +157,7 @@ export function Website({
           {busy ? "Analyzing…" : "Analyze website"}
         </button>
       </form>
-      {error && <p role="alert">{error}</p>}
+      <StatusNote status={busy ? { state: "busy", text: "Analyzing…" } : error} onRetry={analyze} />
       {!compact && (
         <>
           <p>
@@ -223,7 +246,7 @@ export function Website({
           <p>
             {site.url} · {new Date(site.at).toLocaleString()}
           </p>
-          {comparison && <pre>{comparison}</pre>}
+          {comparison && <pre tabIndex={0}>{comparison}</pre>}
           <LabReview
             key={site.at}
             site={site}

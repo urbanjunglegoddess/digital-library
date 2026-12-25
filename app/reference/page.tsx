@@ -32,6 +32,10 @@ export default function ReferenceIndexPage() {
           Looking for a specific component? That&rsquo;s the{" "}
           <Link href="/knowledge">Knowledge Hub</Link>.
         </p>
+        <p className="page__lede">
+          Every skin side by side, with measured contrast:{" "}
+          <Link href="/reference/themes">the theme matrix</Link>.
+        </p>
       </div>
 
       {groups.map(({ group, docs }) => (

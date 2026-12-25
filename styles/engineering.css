@@ -822,9 +822,16 @@
     padding: 6px;
     background: transparent;
   }
-  .en-search span,
   .en-search kbd {
     display: none;
+  }
+  .en-search span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
   .en-content {
     padding-top: 22px;
@@ -996,5 +1003,112 @@
 @media (prefers-reduced-motion: reduce) {
   .eng * {
     transition: none !important;
+  }
+}
+/* Project home (roadmap #31) */
+.en-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.en-home {
+  display: grid;
+  gap: 14px;
+}
+.en-sample-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px dashed #5b6b80;
+  border-radius: 8px;
+  background: #1a1f29;
+  color: #c9d3e0;
+  font-size: 13px;
+}
+.en-sample-note svg {
+  flex: none;
+  width: 16px;
+  color: var(--mint);
+}
+.en-home-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+.en-home-grid h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.en-home-grid p {
+  margin: 0;
+  color: #bbc8d8;
+  font-size: 13px;
+}
+.en-next,
+.en-recent,
+.en-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.en-next li,
+.en-recent li {
+  display: grid;
+  gap: 2px;
+}
+.en-next :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  color: var(--mint);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+.en-next svg {
+  width: 14px;
+  flex: none;
+}
+.en-next small,
+.en-recent small {
+  color: #8d9aab;
+  font-size: 12px;
+}
+.en-recent a {
+  color: #dfe6ef;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.en-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.en-chips a {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: #222834;
+  color: #c9d3e0;
+  font-size: 12px;
+}
+.en-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+@media (max-width: 960px) {
+  .en-home-grid {
+    grid-template-columns: 1fr;
   }
 }

@@ -303,6 +303,7 @@
   color: var(--dl-ink-soft);
   cursor: pointer;
 }
+[data-style] .bh-drop { color: var(--sk-surf-fg, var(--dl-ink-soft)); border-color: var(--sk-dim, var(--dl-line-2)); }
 .bh-drop:hover { border-color: var(--dl-primary); color: var(--dl-primary); }
 .bh-drop:focus-visible { outline: 3px solid var(--dl-focus); outline-offset: 2px; }
 
@@ -914,3 +915,22 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Skip link: hidden until focused, then shown at the top of the tray. */
+.bh-skip {
+  position: absolute;
+  left: -9999px;
+}
+.bh-skip:focus {
+  position: static;
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--dl-primary);
+  color: #fff;
+  outline: 3px solid var(--dl-focus);
+  outline-offset: 2px;
+}
+#bh-canvas:focus { outline: none; }
+#bh-canvas:focus-visible { outline: 3px solid var(--dl-focus); outline-offset: 2px; }

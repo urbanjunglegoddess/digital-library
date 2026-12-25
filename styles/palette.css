@@ -1,0 +1,123 @@
+/* Universal search palette (roadmap #32). Works over both shells. */
+.palette {
+  width: min(640px, calc(100vw - 24px));
+  max-height: min(70vh, 560px);
+  margin: 12vh auto auto;
+  padding: 0;
+  border: 1px solid #2c3442;
+  border-radius: 12px;
+  background: #12161d;
+  color: #e6ebf2;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.5);
+}
+.palette::backdrop {
+  background: rgb(5 8 12 / 0.6);
+}
+.palette__box {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+}
+.palette__input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #2c3442;
+  border-radius: 8px;
+  background: #0c0f14;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+.palette__input:focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 1px;
+}
+.palette__status {
+  margin: 0;
+  padding: 0 4px;
+  color: #8d9aab;
+  font-size: 12px;
+}
+.palette__note {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #1d2330;
+  color: #c9d3e0;
+  font-size: 13px;
+}
+.palette__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  max-height: calc(min(70vh, 560px) - 140px);
+}
+.palette__heading {
+  padding: 6px 8px 2px;
+  color: #8d9aab;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.palette__option {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.palette__option[aria-selected="true"] {
+  background: #1f2a36;
+  outline: 1px solid #5eead4;
+}
+.palette__name {
+  overflow-wrap: anywhere;
+}
+.palette__group {
+  flex: none;
+  color: #8d9aab;
+  font-size: 12px;
+}
+.palette__empty {
+  padding: 10px 8px;
+  display: grid;
+  gap: 10px;
+}
+.palette__empty p {
+  margin: 0;
+  color: #c9d3e0;
+}
+.palette__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.palette__actions :is(a, button) {
+  padding: 6px 10px;
+  border: 1px solid #2c3442;
+  border-radius: 6px;
+  background: #1a1f29;
+  color: #5eead4;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.palette__keys {
+  margin: 0;
+  padding: 2px 4px;
+  color: #6d7a8b;
+  font-size: 11px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .palette[open] {
+    animation: palette-in 120ms ease-out;
+  }
+}
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}

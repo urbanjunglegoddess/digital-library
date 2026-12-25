@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ALL_STYLES, STYLE_NAMES } from "@/lib/styles";
+import { ALL_STYLES, STYLE_NAMES, styleLabel } from "@/lib/styles";
 import { ALL_TARGETS, DEFAULT_TARGET, TARGETS_BY_KEY } from "@/lib/targets";
 import { specFor } from "@/lib/composer";
 import { pickSnippet } from "@/lib/snippets";
@@ -135,7 +135,9 @@ export function Playground({
   return (
     <div className="pg">
       <header className="pg-header">
-        <h1 className="pg-h1">Playground</h1>
+        <h1 className="pg-h1">
+          Workspace <span className="pg-h1-sub">· Playground</span>
+        </h1>
         <span className="pg-toolbadge">{meta?.name ?? slug}</span>
         <label className="pg-picker">
           <span className="pg-srlabel">Component</span>
@@ -215,7 +217,7 @@ export function Playground({
           <h3 className="pg-group__title">Style</h3>
           <div className="pg-options">
             {ALL_STYLES.map((k) =>
-              chip(STYLE_NAMES[k] ?? k, skin === k, () => setSkin(k), k),
+              chip(styleLabel(k), skin === k, () => setSkin(k), k),
             )}
           </div>
         </div>
@@ -291,7 +293,7 @@ export function Playground({
             {copied ? "Copied!" : "Copy"}
           </button>
         </div>
-        <pre className="pg-code__pre">
+        <pre className="pg-code__pre" tabIndex={0}>
           <code>{code}</code>
         </pre>
       </section>

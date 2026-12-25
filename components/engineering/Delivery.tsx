@@ -1,3 +1,4 @@
+import { isSample } from "@/lib/engineering/next-actions";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -157,10 +158,23 @@ function Empty({ upload, add }: { upload: () => void; add: () => void }) {
 }
 
 export function Overview(ctx: Context) {
-  const { a, inspect } = ctx;
-  if (!a.current.length) return <Empty {...ctx} />;
+  const { a, inspect, project } = ctx;
+  const heading = (
+    <h2 className="en-section">
+      Delivery metrics
+      {isSample(project) && <span className="en-sample">Sample data</span>}
+    </h2>
+  );
+  if (!a.current.length)
+    return (
+      <>
+        {heading}
+        <Empty {...ctx} />
+      </>
+    );
   return (
     <>
+      {heading}
       <Cards a={a} />
       <div className="en-panels">
         <Activity a={a} />

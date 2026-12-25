@@ -47,6 +47,31 @@ For public deployments, enforce traffic limits and egress restrictions at the ho
 
 Failures are explicit: an unknown or unreachable host, a timeout, a redirect loop, a private or non-HTML destination and an oversize page each return their own message (HTTP 422), and the route allows 20 reviews per minute per client (HTTP 429). `tests/fetch.test.mjs` drives all of these against a local fixture server, with DNS replaced so the real destination checks run on every hop.
 
+### Themes
+
+The 30 skins are defined once, as `--sk-*` tokens per `[data-style]` block in `styles/tokens.css`. `lib/styles.ts` registers them and the 0001/0002 migrations seed the same keys, names and order. `tests/themes.test.mjs` fails if any of the three disagree or a skin is missing one of the 17 required tokens.
+
+`npm run themes` measures WCAG 2.2 contrast for six text pairs per skin (page, card, field, button, button hover, secondary text), compositing translucent colours and taking a gradient's weakest stop. Skins that fall short are written to `lib/theme-limits.ts` (`npm run themes -- --write`) and labelled **low contrast** in every style picker. `/reference/themes` renders each skin with its button in default, hover, focus and disabled states, a field and a card, beside the measured ratios. `browser-tests/themes.spec.ts` checks it at phone, tablet and desktop widths; screenshots are in `docs/engineering/themes-*.png`.
+
+Optional `--sk-card-fg` and `--sk-field-fg` tokens set text colour on cards and fields when it differs from the page (Skeuomorphism's cream cards needed dark text).
+
+### Accessibility
+
+Intake, search, composition and export are tested with the keyboard alone, at 640 px and 320 px (200% and 400% zoom), with reduced motion, and under axe-core's WCAG 2.2 AA rules across 15 pages (`browser-tests/keyboard.spec.ts`, `browser-tests/a11y.spec.ts`). Results, fixes, and the manual screen-reader checks that still need a person are in [docs/engineering/accessibility.md](docs/engineering/accessibility.md).
+
+### Loading, failure and recovery
+
+Requests that can fail share one pattern: `lib/feedback.ts` classifies the failure, and `components/feedback/StatusNote.tsx` shows it. Busy and done are polite announcements. A failure is an alert that says what didn't happen and confirms the person's work is still on screen. It also offers one recovery control: **Retry** (offline, network or server error), **Sign in** (expired session, returning to the same page), or a prompt to fix refused input. Downloads count as done only once the whole file has arrived, so an empty or interrupted body is reported as a failure. The pattern covers the Build Hub and Template Hub exports, template save and delete, the Project Studio export and the Website Analyzer. The palette and Settings have their own Retry. `tests/feedback.test.mjs` covers the classifier and download rules. `browser-tests/feedback.spec.ts` simulates lost connectivity, expired sign-in, and failed and interrupted downloads, and checks that entered data survives each.
+
+### Universal search
+
+Press **Ctrl+K** (⌘K on a Mac) on any page, or use **Search everything** in either shell's rail, to search tools, hubs, components, dictionary terms, reference docs, playbooks, styles and starter templates by title, tag or language. Arrow keys move, Enter opens, Esc closes. The result count is announced to screen readers.
+
+- **Index.** `/search-index.json` is generated at build time from published content only (`lib/workspace-index.ts`). It holds nothing per-user.
+- **Your records.** When you are signed in, the palette also asks `/api/templates` and `/api/collections` for your own saved templates and collections. They stay in memory and are marked with a lock.
+- **Offline.** The last good index is kept in localStorage (`dal.search-index.v1`). Without a network the palette says so and searches that copy. With no copy it offers Try again and a link to the Knowledge Hub.
+- **Speed.** Ranking lives in `lib/engineering/find.ts`; `tests/search.test.mjs` checks that a query over 10,000 records takes under 100 ms. `/search` remains the server-side full-text search, linked from the palette when nothing matches.
+
 ### Saved work
 
 The workbench keeps projects in `localStorage` (`lib/engineering/persist.ts`). A read never throws: unreadable or invalid data is copied to `dal.engineering.v1.recovery` before anything else, and if there is no room for that copy the original is left untouched and saves are refused. A write is all-or-nothing: when storage is full or blocked, the last good save stays and the change is kept in memory with a warning. A save is also refused when another tab changed the data first. A review is stored only after it matches the saved schema, so a rejected, truncated or offline analysis never replaces earlier reviews. Covered by `tests/persist.test.mjs` and `browser-tests/recovery.spec.ts`.

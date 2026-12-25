@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ALL_STYLES, STYLE_NAMES } from "@/lib/styles";
+import { ALL_STYLES, STYLE_NAMES, styleLabel } from "@/lib/styles";
 import { PREF_SKIN, PREF_TARGET, getPref } from "@/lib/prefs";
 import { ALL_TARGETS, DEFAULT_TARGET, TARGETS_BY_KEY } from "@/lib/targets";
 import { specFor } from "@/lib/composer";
@@ -9,6 +9,8 @@ import { CanvasItem } from "./CanvasItem";
 import { generate, fileList } from "./generate";
 import { exportReadiness } from "@/lib/capabilities";
 import type { DocSnippet, LayoutKey, StackItem, TrayItem } from "./types";
+import { requestBlob, saveBlob } from "@/lib/feedback";
+import { IDLE, StatusNote, type Status } from "@/components/feedback/StatusNote";
 import "./build.css";
 
 /**
@@ -146,6 +148,9 @@ export function BuildComposer({
 
   const topZ = () => stack.reduce((m, i) => Math.max(m, i.layer?.z ?? 0), 0);
 
+  // Polite announcements for changes a screen reader would otherwise miss (#34).
+  const [said, say] = useState("");
+
   function append(t: TrayItem) {
     const item = seed(t.slug, t.name, t.category);
     const n = stack.length;
@@ -153,6 +158,7 @@ export function BuildComposer({
     setStack((s) => [...s, item]);
     setSelected(item.uid);
     setSheet(null);
+    say(`Added ${t.name}. ${n + 1} on the canvas.`);
   }
 
   function setLayer(uid: string, patch: Partial<{ x: number; y: number; z: number }>) {
@@ -207,6 +213,10 @@ export function BuildComposer({
   }
 
   function move(uid: string, dir: -1 | 1) {
+    const idx = stack.findIndex((i) => i.uid === uid);
+    const to = idx + dir;
+    if (idx !== -1 && to >= 0 && to < stack.length)
+      say(`Moved ${stack[idx].name} to position ${to + 1} of ${stack.length}.`);
     setStack((s) => {
       const idx = s.findIndex((i) => i.uid === uid);
       const to = idx + dir;
@@ -218,24 +228,29 @@ export function BuildComposer({
   }
 
   function remove(uid: string) {
+    const gone = stack.find((i) => i.uid === uid);
+    if (gone) say(`Removed ${gone.name}. ${stack.length - 1} on the canvas.`);
     setStack((s) => s.filter((i) => i.uid !== uid));
     setSelected((cur) => (cur === uid ? null : cur));
   }
 
-  const [exportState, setExportState] = useState("");
-  useEffect(() => setExportState(""), [stack, target, title, skin]);
-  async function exportCode(){
-    setExportState("Preparing…");
-    try {
-      const res=await fetch("/api/templates/export",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,skin,target,stack})});
-      if(!res.ok)throw Error(await res.json().then((b)=>b.message as string,()=>"Export failed ("+res.status+"). Retry."));
-      const link=document.createElement("a");
-      link.href=URL.createObjectURL(await res.blob());
-      link.download="components-"+skin+".zip";
-      link.click();
-      setTimeout(()=>URL.revokeObjectURL(link.href),1000);
-      setExportState("Downloaded");
-    } catch(error){setExportState(error instanceof Error?error.message:"Could not download. Retry.")}
+  const [exportState, setExportState] = useState<Status>(IDLE);
+  useEffect(() => setExportState(IDLE), [stack, target, title, skin]);
+  async function exportCode() {
+    setExportState({ state: "busy", text: "Preparing the ZIP…" });
+    const result = await requestBlob(
+      fetch,
+      "/api/templates/export",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, skin, target, stack }),
+      },
+      { action: "export", kept: "Your build is still here" },
+    );
+    if (!result.ok) return setExportState({ state: "error", failure: result.failure });
+    saveBlob(result.blob, `components-${skin}.zip`);
+    setExportState({ state: "done", text: "Downloaded" });
   }
   async function copy() {
     try {
@@ -293,7 +308,7 @@ export function BuildComposer({
         )}
       </div>
       <p className="bh-tray__hint">
-        Click to append to the canvas. Reorder from the inspector.
+        Press Enter or click to append to the canvas. Reorder from the inspector.
       </p>
     </div>
   );
@@ -510,7 +525,7 @@ export function BuildComposer({
             >
               {ALL_STYLES.map((k) => (
                 <option key={k} value={k}>
-                  {STYLE_NAMES[k]}
+                  {styleLabel(k)}
                 </option>
               ))}
             </select>
@@ -570,7 +585,7 @@ export function BuildComposer({
             type="button"
             className="bh-btn bh-btn--primary"
             onClick={exportCode}
-            disabled={exportState === "Preparing…" || !readiness.ready}
+            disabled={exportState.state === "busy" || !readiness.ready}
             aria-describedby="bh-export-note"
           >
             Export ZIP
@@ -578,18 +593,26 @@ export function BuildComposer({
           <span id="bh-export-note" className="bh-export-note">
             {readiness.reason}
           </span>
-          <span role="status" className="bh-export-note">
-            {exportState}
-          </span>
+          <StatusNote status={exportState} onRetry={exportCode} className="bh-export-note" />
         </div>
       </header>
 
       <div className="bh-body">
+        <p className="bh-sr" role="status" aria-live="polite">
+          {said}
+        </p>
+        <p className="bh-sr" id="bh-move-help">
+          Use the arrow keys to move the layer; hold Shift for larger steps.
+        </p>
         <aside className="bh-panel bh-panel--tray" aria-label="Component tray">
+          {/* The tray holds 100+ buttons: let keyboard users jump past it (#34, WCAG 2.4.1). */}
+          <a className="bh-skip" href="#bh-canvas">
+            Skip to the canvas
+          </a>
           {trayPanel}
         </aside>
 
-        <section className="bh-stagewrap" aria-label="Canvas">
+        <section id="bh-canvas" tabIndex={-1} className="bh-stagewrap" aria-label="Canvas">
           <div className="bh-stagebar">
             <button
               type="button"
@@ -654,11 +677,29 @@ export function BuildComposer({
                         type="button"
                         className="bh-slot__hit"
                         onClick={() => setSelected(item.uid)}
+                        onKeyDown={
+                          layout === "layered"
+                            ? (e) => {
+                                // Arrow keys move a layer: the keyboard alternative to dragging.
+                                const step = e.shiftKey ? 32 : 8;
+                                const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+                                if (!d) return;
+                                e.preventDefault();
+                                const l = item.layer ?? { x: 28, y: 28, z: 1 };
+                                const x = Math.max(0, l.x + d[0]);
+                                const y = Math.max(0, l.y + d[1]);
+                                setSelected(item.uid);
+                                setLayer(item.uid, { x, y });
+                                say(`${item.name} at ${x}, ${y}.`);
+                              }
+                            : undefined
+                        }
                         aria-label={
                           layout === "layered"
-                            ? `Select and drag ${item.name}`
+                            ? `Select and move ${item.name}`
                             : `Select ${item.name}`
                         }
+                        aria-describedby={layout === "layered" ? "bh-move-help" : undefined}
                       />
                       {isSel && (
                         <span className="bh-slot__tag">{item.name} · selected</span>
@@ -702,7 +743,7 @@ export function BuildComposer({
                     : `${targetMeta?.label ?? target} is not generated yet. Below are the reference snippets documented for these components, for comparison only; they are not part of any export.`}
                 </p>
               )}
-              <pre className="bh-code__pre">
+              <pre className="bh-code__pre" tabIndex={0}>
                 <code>{code}</code>
               </pre>
             </div>

@@ -162,7 +162,7 @@
 [data-style="glass"] { --sk-surf: linear-gradient(135deg,#6D3BE8 0%,#2B7FE0 45%,#12C2C2 100%); --sk-surf-fg: #fff; --sk-dim: rgba(255,255,255,.72); --sk-ctl: rgba(255,255,255,.16); --sk-ctl-fg: #fff; --sk-ctl-bd: 1px solid rgba(255,255,255,.38); --sk-ctl-r: 12px; --sk-ctl-sh: inset 0 1px 0 rgba(255,255,255,.35); --sk-ctl-hov: rgba(255,255,255,.28); --sk-field-bg: rgba(255,255,255,.12); --sk-field-bd: 1px solid rgba(255,255,255,.3); --sk-card-bg: rgba(255,255,255,.13); --sk-card-bd: 1px solid rgba(255,255,255,.28); --sk-card-r: 16px; --sk-card-sh: 0 8px 32px rgba(0,0,0,.18); --sk-track: 0; --sk-case: none; }
 [data-style="liquid"] { --sk-surf: linear-gradient(150deg,#0B1B33 0%,#1E4D7B 40%,#5B8FB9 75%,#0E2740 100%); --sk-surf-fg: #F2F7FC; --sk-dim: rgba(242,247,252,.7); --sk-ctl: linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05)); --sk-ctl-fg: #F6FAFF; --sk-ctl-bd: 1px solid rgba(255,255,255,.3); --sk-ctl-r: 20px; --sk-ctl-sh: inset 0 1px 1px rgba(255,255,255,.45),0 6px 20px rgba(0,0,0,.25); --sk-ctl-hov: linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,.1)); --sk-field-bg: linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04)); --sk-field-bd: 1px solid rgba(255,255,255,.26); --sk-card-bg: linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04)); --sk-card-bd: 1px solid rgba(255,255,255,.24); --sk-card-r: 22px; --sk-card-sh: 0 10px 36px rgba(0,0,0,.3); --sk-track: -0.01em; --sk-case: none; }
 [data-style="neu"] { --sk-surf: #E0E5EC; --sk-surf-fg: #4A5568; --sk-dim: #8A94A6; --sk-ctl: #E0E5EC; --sk-ctl-fg: #4A5568; --sk-ctl-bd: none; --sk-ctl-r: 16px; --sk-ctl-sh: 7px 7px 14px #B8BFC9, -7px -7px 14px #FFFFFF; --sk-ctl-hov: #E4E9F0; --sk-field-bg: #E0E5EC; --sk-field-bd: none; --sk-card-bg: #E0E5EC; --sk-card-bd: none; --sk-card-r: 22px; --sk-card-sh: 9px 9px 18px #B8BFC9, -9px -9px 18px #FFFFFF; --sk-track: 0; --sk-case: none; }
-[data-style="skeu"] { --sk-surf: linear-gradient(#3E6B4A,#2C5138); --sk-surf-fg: #F4EEDC; --sk-dim: #C9BFA3; --sk-ctl: linear-gradient(#FDFCF7,#D3CBB4); --sk-ctl-fg: #3A3324; --sk-ctl-bd: 1px solid #8C7F5E; --sk-ctl-r: 7px; --sk-ctl-sh: inset 0 1px 0 #fff, inset 0 -2px 3px rgba(0,0,0,.18), 0 3px 5px rgba(0,0,0,.4); --sk-ctl-hov: linear-gradient(#fff,#DED6BE); --sk-field-bg: linear-gradient(#E4DEC8,#F6F2E4); --sk-field-bd: 1px solid #7D7256; --sk-card-bg: linear-gradient(#F6F1DF,#E2DAC0); --sk-card-bd: 1px solid #8C7F5E; --sk-card-r: 9px; --sk-card-sh: inset 0 1px 0 #fff, 0 5px 12px rgba(0,0,0,.45); --sk-track: 0; --sk-case: none; }
+[data-style="skeu"] { --sk-surf: linear-gradient(#3E6B4A,#2C5138); --sk-surf-fg: #F4EEDC; --sk-card-fg: #3A3324; --sk-field-fg: #3A3324; --sk-dim: #C9BFA3; --sk-ctl: linear-gradient(#FDFCF7,#D3CBB4); --sk-ctl-fg: #3A3324; --sk-ctl-bd: 1px solid #8C7F5E; --sk-ctl-r: 7px; --sk-ctl-sh: inset 0 1px 0 #fff, inset 0 -2px 3px rgba(0,0,0,.18), 0 3px 5px rgba(0,0,0,.4); --sk-ctl-hov: linear-gradient(#fff,#DED6BE); --sk-field-bg: linear-gradient(#E4DEC8,#F6F2E4); --sk-field-bd: 1px solid #7D7256; --sk-card-bg: linear-gradient(#F6F1DF,#E2DAC0); --sk-card-bd: 1px solid #8C7F5E; --sk-card-r: 9px; --sk-card-sh: inset 0 1px 0 #fff, 0 5px 12px rgba(0,0,0,.45); --sk-track: 0; --sk-case: none; }
 [data-style="brut"] { --sk-surf: #FFE500; --sk-surf-fg: #000; --sk-dim: #3B3600; --sk-ctl: #FF6B6B; --sk-ctl-fg: #000; --sk-ctl-bd: 3px solid #000; --sk-ctl-r: 0; --sk-ctl-sh: 5px 5px 0 #000; --sk-ctl-hov: #4ECDC4; --sk-field-bg: #fff; --sk-field-bd: 3px solid #000; --sk-card-bg: #fff; --sk-card-bd: 3px solid #000; --sk-card-r: 0; --sk-card-sh: 7px 7px 0 #000; --sk-track: -0.02em; --sk-case: uppercase; }
 [data-style="clay"] { --sk-surf: #EFE7FF; --sk-surf-fg: #4A3B6B; --sk-dim: #8A79AD; --sk-ctl: #7C5CFF; --sk-ctl-fg: #fff; --sk-ctl-bd: none; --sk-ctl-r: 22px; --sk-ctl-sh: inset 0 -4px 6px rgba(0,0,0,.16), inset 0 3px 5px rgba(255,255,255,.45), 0 9px 22px rgba(90,60,190,.3); --sk-ctl-hov: #6B48F5; --sk-field-bg: #fff; --sk-field-bd: none; --sk-card-bg: #fff; --sk-card-bd: none; --sk-card-r: 30px; --sk-card-sh: inset 0 -5px 8px rgba(0,0,0,.07), inset 0 3px 5px rgba(255,255,255,.9), 0 12px 30px rgba(90,60,190,.2); --sk-track: 0; --sk-case: none; }
 [data-style="aurora"] { --sk-surf: #0B0A16; --sk-surf-fg: #EDEBFF; --sk-dim: rgba(237,235,255,.6); --sk-ctl: linear-gradient(100deg,#7C3AED,#2563EB,#06B6D4); --sk-ctl-fg: #fff; --sk-ctl-bd: none; --sk-ctl-r: 11px; --sk-ctl-sh: 0 6px 24px rgba(124,58,237,.45); --sk-ctl-hov: linear-gradient(100deg,#8B4BFF,#3B7BFF,#22D3EE); --sk-field-bg: rgba(255,255,255,.05); --sk-field-bd: 1px solid rgba(255,255,255,.14); --sk-card-bg: rgba(255,255,255,.045); --sk-card-bd: 1px solid rgba(255,255,255,.1); --sk-card-r: 14px; --sk-card-sh: 0 10px 40px rgba(0,0,0,.5); --sk-track: -0.01em; --sk-case: none; }
@@ -198,7 +198,7 @@
 [data-style] .cv-field__label { color: var(--sk-surf-fg); }
 [data-style] .cv-field__control {
   background: var(--sk-field-bg); border: var(--sk-field-bd);
-  color: var(--sk-surf-fg); border-radius: var(--sk-ctl-r);
+  color: var(--sk-field-fg, var(--sk-surf-fg)); border-radius: var(--sk-ctl-r);
 }
 [data-style] .cv-field__help { color: var(--sk-dim); }
 
@@ -206,7 +206,7 @@
 [data-style] .cv-check__label { color: var(--sk-surf-fg); }
 
 [data-style] .cv-alert {
-  background: var(--sk-card-bg); border: var(--sk-card-bd); color: var(--sk-surf-fg);
+  background: var(--sk-card-bg); border: var(--sk-card-bd); color: var(--sk-card-fg, var(--sk-surf-fg));
   border-radius: var(--sk-card-r); box-shadow: var(--sk-card-sh);
 }
 [data-style] .cv-alert__text { color: inherit; }
@@ -224,7 +224,7 @@
 [data-style] .cv-quote { border-left-color: var(--sk-ctl); color: var(--sk-surf-fg); }
 [data-style] .cv-quote cite { color: var(--sk-dim); }
 
-[data-style] .cv-pending { background: var(--sk-card-bg); color: var(--sk-surf-fg); }
+[data-style] .cv-pending { background: var(--sk-card-bg); color: var(--sk-card-fg, var(--sk-surf-fg)); }
 [data-style] .cv-pending__note { color: var(--sk-dim); }
 
 /* --- the preview surface takes the skin's ground -------------------------- */

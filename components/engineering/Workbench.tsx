@@ -1,5 +1,7 @@
 "use client";
-import { findEntries, type SearchEntry } from "@/lib/engineering/find";
+import type { SearchEntry } from "@/lib/engineering/find";
+import { CommandPalette } from "@/components/search/CommandPalette";
+import "@/styles/palette.css";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -13,6 +15,8 @@ import {
   Calculator,
   SquareTerminal,
   Blocks,
+  BookMarked,
+  BookA,
   PanelsTopLeft,
   CodeXml,
   Hammer,
@@ -34,6 +38,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { views, type View } from "@/lib/engineering/routes";
+import { DESTINATIONS, HUB_KEYS } from "@/lib/navigation";
+import { ProjectHome } from "./Home";
 import {
   analyze,
   dateKey,
@@ -56,6 +62,15 @@ import { Calculators, DevTools } from "./Tools";
 import "@fontsource-variable/inter/index.css";
 import "@/styles/engineering.css";
 
+const HUB_ICONS = {
+  knowledge: Blocks,
+  reference: BookMarked,
+  dictionary: BookA,
+  search: Search,
+  templates: PanelsTopLeft,
+  build: Hammer,
+  workspace: CodeXml,
+} as const;
 const groups = [
   {
     name: "Workspace",
@@ -84,12 +99,11 @@ const groups = [
   {
     name: "Library",
     items: [
-      // Same labels as the library rail (components/site/AppShell.tsx), so a
-      // destination is called one thing wherever you reach it from.
-      ["/knowledge", "Knowledge Hub", Blocks],
-      ["/templates", "Template Hub", PanelsTopLeft],
-      ["/workspace", "Workspace", CodeXml],
-      ["/build", "Build Hub", Hammer],
+      // All seven hubs, named from lib/navigation.ts like the library rail, so
+      // a destination is called one thing wherever you reach it from.
+      ...HUB_KEYS.map(
+        (key) => [DESTINATIONS[key].href, DESTINATIONS[key].label, HUB_ICONS[key]] as const,
+      ),
     ],
   },
 ] as const;
@@ -132,7 +146,6 @@ export function Workbench({ view, catalog }: Props) {
   const [warning, warn] = useState("");
   const [dialog, open] = useState<Dialog>(null);
   const [collapsed, collapse] = useState(false);
-  const [query, search] = useState("");
   const [event, edit] = useState<Deployment>();
   const [confirm, ask] = useState(false);
   useEffect(() => {
@@ -156,7 +169,6 @@ export function Workbench({ view, catalog }: Props) {
         !document.querySelector("dialog[open]")
       ) {
         e.preventDefault();
-        search("");
         open("search");
       }
     }
@@ -242,12 +254,12 @@ export function Workbench({ view, catalog }: Props) {
       ))}
       <div className="en-bottom">
         <Link
-          href="/library"
-          title="Library overview"
-          aria-label="Library overview"
+          href={DESTINATIONS.library.href}
+          title={DESTINATIONS.library.label}
+          aria-label={DESTINATIONS.library.label}
         >
           <Layers />
-          <span>Library overview</span>
+          <span>{DESTINATIONS.library.label}</span>
           <ArrowUpRight />
         </Link>
         <button
@@ -261,14 +273,14 @@ export function Workbench({ view, catalog }: Props) {
       </div>
     </>
   );
-  const results = findEntries(
-    [
-      ...groups.flatMap((g) =>
-        g.items.map(([href, name]) => ({ href, name, group: g.name })),
-      ),
-      ...catalog,
-    ],
-    query,
+  const initials = project.name
+    .split(/\s+/)
+    .map((s) => s[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+  const navEntries = groups.flatMap((g) =>
+    g.items.map(([href, name]) => ({ href, name, group: g.name })),
   );
   return (
     <div className={"eng" + (collapsed ? " en-small" : "")}>
@@ -335,16 +347,15 @@ export function Workbench({ view, catalog }: Props) {
           </div>
           <div className="en-flex">
             <button
-              aria-label="Search workspace"
               className="en-search en-flex"
+              aria-keyshortcuts="Control+K Meta+K"
               onClick={() => {
-                search("");
                 open("search");
               }}
             >
               <Search />
-              <span>Search workspace</span>
-              <kbd>⌘ K</kbd>
+              <span>Search everything</span>
+              <kbd aria-hidden="true">⌘ K</kbd>
             </button>
             <button
               aria-label="Help"
@@ -356,15 +367,10 @@ export function Workbench({ view, catalog }: Props) {
             <i />
             <button
               className="en-avatar"
-              aria-label="Manage projects"
+              aria-label={initials + ", manage projects"}
               onClick={() => open("projects")}
             >
-              {project.name
-                .split(/\s+/)
-                .map((s) => s[0])
-                .join("")
-                .slice(0, 2)
-                .toUpperCase()}
+              {initials}
             </button>
           </div>
         </header>
@@ -419,27 +425,11 @@ export function Workbench({ view, catalog }: Props) {
             )}
           </div>
           {view === "overview" && (
-            <section className="en-quick" aria-label="Project shortcuts">
-              <Link href="/engineering/studio">
-                <PanelsTopLeft />
-                Build a client project
-              </Link>
-              <Link href="/engineering/playbooks">
-                <BookOpen />
-                Review a decision
-              </Link>
-              <Link href="/knowledge">
-                <Blocks />
-                Explore {
-                  catalog.filter((c) => c.group === "Component").length
-                }{" "}
-                components
-              </Link>
-              <button onClick={ctx.upload}>
-                <Upload />
-                Import CSV
-              </button>
-            </section>
+            <ProjectHome
+              ctx={ctx}
+              catalog={catalog}
+              openProjects={() => open("projects")}
+            />
           )}
           {view === "overview" && (
             <Website key={"inline-" + project.id} ctx={ctx} compact />
@@ -480,35 +470,11 @@ export function Workbench({ view, catalog }: Props) {
           </Link>
         </Modal>
       )}
-      {dialog === "search" && (
-        <Modal title="Search workspace" close={close}>
-          <input
-            type="search"
-            value={query}
-            placeholder="Find a tool or component…"
-            aria-label="Search tools and components"
-            onChange={(e) => search(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && results.length) {
-                close();
-                location.assign(results[0].href);
-              }
-            }}
-          />
-          {results.map((r) => (
-            <Link
-              onClick={close}
-              className="en-row en-result"
-              key={r.href}
-              href={r.href}
-            >
-              <strong>{r.name}</strong>
-              {r.group}
-            </Link>
-          ))}
-          {!results.length && <p>No matching tools or components.</p>}
-        </Modal>
-      )}
+      <CommandPalette
+        open={dialog === "search"}
+        onClose={close}
+        extra={navEntries}
+      />
       {dialog === "projects" && (
         <Modal title="Projects" close={close}>
           <p>

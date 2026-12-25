@@ -155,7 +155,7 @@ export function DevTools() {
         <h2>Output</h2>
         <CopyButton value={result} />
       </div>
-      <pre>{result}</pre>
+      <pre tabIndex={0}>{result}</pre>
     </section>
   );
 }
