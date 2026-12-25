@@ -45,6 +45,12 @@ The window ends on the latest recorded UTC day by default. Frequency includes ze
 
 For public deployments, enforce traffic limits and egress restrictions at the hosting layer. Leave `ANALYZER_TRUST_EGRESS_PROXY` unset for direct connections. Only set it to `1` on Node 24.5+ with a trusted HTTP_PROXY and HTTPS_PROXY that enforce public-only destinations and do not inject credentials. In that mode the proxy performs final DNS resolution.
 
+Failures are explicit: an unknown or unreachable host, a timeout, a redirect loop, a private or non-HTML destination and an oversize page each return their own message (HTTP 422), and the route allows 20 reviews per minute per client (HTTP 429). `tests/fetch.test.mjs` drives all of these against a local fixture server, with DNS replaced so the real destination checks run on every hop.
+
+### Saved work
+
+The workbench keeps projects in `localStorage` (`lib/engineering/persist.ts`). A read never throws: unreadable or invalid data is copied to `dal.engineering.v1.recovery` before anything else, and if there is no room for that copy the original is left untouched and saves are refused. A write is all-or-nothing: when storage is full or blocked, the last good save stays and the change is kept in memory with a warning. A save is also refused when another tab changed the data first. A review is stored only after it matches the saved schema, so a rejected, truncated or offline analysis never replaces earlier reviews. Covered by `tests/persist.test.mjs` and `browser-tests/recovery.spec.ts`.
+
 ## Component library
 
 The catalog contains 102 component documents across 30 registered styles. There are 54 live definitions and 48 reference-only entries. Build Hub exports HTML, JSX and TSX: each ZIP holds one self-contained component (native elements only, so React is its sole dependency), both stylesheets and a README. Invalid selections are rejected whole with a 422 that names every item and setting to fix; `tests/exports.test.mjs` type-checks and renders each target in an empty directory. Build Hub, Template Hub, the preview file list and the route all ask `lib/capabilities.ts` whether a selection can export, so a disabled button always shows the same reason the server would give; `browser-tests/exports.spec.ts` drives both hubs by keyboard and compares preview, file list and archive. Use Project Studio for the standalone Next.js intake application. Run `npm run inventory` for current coverage; the committed report is `docs/engineering/inventory.md`.
