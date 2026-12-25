@@ -1,5 +1,7 @@
 "use client";
-import { findEntries, type SearchEntry } from "@/lib/engineering/find";
+import type { SearchEntry } from "@/lib/engineering/find";
+import { CommandPalette } from "@/components/search/CommandPalette";
+import "@/styles/palette.css";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -144,7 +146,6 @@ export function Workbench({ view, catalog }: Props) {
   const [warning, warn] = useState("");
   const [dialog, open] = useState<Dialog>(null);
   const [collapsed, collapse] = useState(false);
-  const [query, search] = useState("");
   const [event, edit] = useState<Deployment>();
   const [confirm, ask] = useState(false);
   useEffect(() => {
@@ -168,7 +169,6 @@ export function Workbench({ view, catalog }: Props) {
         !document.querySelector("dialog[open]")
       ) {
         e.preventDefault();
-        search("");
         open("search");
       }
     }
@@ -273,14 +273,8 @@ export function Workbench({ view, catalog }: Props) {
       </div>
     </>
   );
-  const results = findEntries(
-    [
-      ...groups.flatMap((g) =>
-        g.items.map(([href, name]) => ({ href, name, group: g.name })),
-      ),
-      ...catalog,
-    ],
-    query,
+  const navEntries = groups.flatMap((g) =>
+    g.items.map(([href, name]) => ({ href, name, group: g.name })),
   );
   return (
     <div className={"eng" + (collapsed ? " en-small" : "")}>
@@ -347,15 +341,14 @@ export function Workbench({ view, catalog }: Props) {
           </div>
           <div className="en-flex">
             <button
-              aria-label="Search workspace"
+              aria-label="Search everything"
               className="en-search en-flex"
               onClick={() => {
-                search("");
                 open("search");
               }}
             >
               <Search />
-              <span>Search workspace</span>
+              <span>Search everything</span>
               <kbd>⌘ K</kbd>
             </button>
             <button
@@ -476,35 +469,11 @@ export function Workbench({ view, catalog }: Props) {
           </Link>
         </Modal>
       )}
-      {dialog === "search" && (
-        <Modal title="Search workspace" close={close}>
-          <input
-            type="search"
-            value={query}
-            placeholder="Find a tool or component…"
-            aria-label="Search tools and components"
-            onChange={(e) => search(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && results.length) {
-                close();
-                location.assign(results[0].href);
-              }
-            }}
-          />
-          {results.map((r) => (
-            <Link
-              onClick={close}
-              className="en-row en-result"
-              key={r.href}
-              href={r.href}
-            >
-              <strong>{r.name}</strong>
-              {r.group}
-            </Link>
-          ))}
-          {!results.length && <p>No matching tools or components.</p>}
-        </Modal>
-      )}
+      <CommandPalette
+        open={dialog === "search"}
+        onClose={close}
+        extra={navEntries}
+      />
       {dialog === "projects" && (
         <Modal title="Projects" close={close}>
           <p>

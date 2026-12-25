@@ -47,6 +47,15 @@ For public deployments, enforce traffic limits and egress restrictions at the ho
 
 Failures are explicit: an unknown or unreachable host, a timeout, a redirect loop, a private or non-HTML destination and an oversize page each return their own message (HTTP 422), and the route allows 20 reviews per minute per client (HTTP 429). `tests/fetch.test.mjs` drives all of these against a local fixture server, with DNS replaced so the real destination checks run on every hop.
 
+### Universal search
+
+Press **Ctrl+K** (⌘K on a Mac) on any page, or use **Search everything** in either shell's rail, to search tools, hubs, components, dictionary terms, reference docs, playbooks, styles and starter templates by title, tag or language. Arrow keys move, Enter opens, Esc closes. The result count is announced to screen readers.
+
+- **Index.** `/search-index.json` is generated at build time from published content only (`lib/workspace-index.ts`). It holds nothing per-user.
+- **Your records.** When you are signed in, the palette also asks `/api/templates` and `/api/collections` for your own saved templates and collections. They stay in memory and are marked with a lock.
+- **Offline.** The last good index is kept in localStorage (`dal.search-index.v1`). Without a network the palette says so and searches that copy. With no copy it offers Try again and a link to the Knowledge Hub.
+- **Speed.** Ranking lives in `lib/engineering/find.ts`; `tests/search.test.mjs` checks that a query over 10,000 records takes under 100 ms. `/search` remains the server-side full-text search, linked from the palette when nothing matches.
+
 ### Saved work
 
 The workbench keeps projects in `localStorage` (`lib/engineering/persist.ts`). A read never throws: unreadable or invalid data is copied to `dal.engineering.v1.recovery` before anything else, and if there is no room for that copy the original is left untouched and saves are refused. A write is all-or-nothing: when storage is full or blocked, the last good save stays and the change is kept in memory with a warning. A save is also refused when another tab changed the data first. A review is stored only after it matches the saved schema, so a rejected, truncated or offline analysis never replaces earlier reviews. Covered by `tests/persist.test.mjs` and `browser-tests/recovery.spec.ts`.
